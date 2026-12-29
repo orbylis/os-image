@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the layers of two published images: how much of the new image must a user download?
 
-Usage: layer-diff.py <repo> <old-ref> <new-ref>      e.g. ghcr.io/oculus-desktop/os-image latest 20261205
+Usage: layer-diff.py <repo> <old-ref> <new-ref>      e.g. ghcr.io/orbylis/os-image latest 20261205
 Refs are tags or sha256 digests. Public repositories only (anonymous pull token). Prints a summary, and appends a
 markdown table to $GITHUB_STEP_SUMMARY when set. Run it with `python3 -I`.
 """

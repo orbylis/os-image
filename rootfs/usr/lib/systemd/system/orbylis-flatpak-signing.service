@@ -1,0 +1,10 @@
+[Unit]
+Description=Check signatures on Orbylis Apps
+Before=orbylis-flatpak-preinstall.service orbylis-flatpak-extensions.service orbylis-appstream-refresh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/orbylis-flatpak-signing
+
+[Install]
+WantedBy=multi-user.target

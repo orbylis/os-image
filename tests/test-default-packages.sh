@@ -1,9 +1,9 @@
 #!/bin/bash
-# Checks rootfs/usr/share/oculus/required-packages.txt against a built image (default: localhost/oculus-os-image)
+# Checks rootfs/usr/share/orbylis/required-packages.txt against a built image (default: localhost/orbylis-os-image)
 # and against the packages/ component list. Usage: test-default-packages.sh [image]
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-list="$here/../rootfs/usr/share/oculus/required-packages.txt"
+list="$here/../rootfs/usr/share/orbylis/required-packages.txt"
 containerfile="$here/../Containerfile"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -18,7 +18,7 @@ for p in $pkgs; do
 done
 
 # Optional: verify against a built image when podman and the image are available.
-image=${1:-localhost/oculus-os-image}
+image=${1:-localhost/orbylis-os-image}
 if command -v podman >/dev/null && podman image exists "$image" 2>/dev/null; then
     for p in $pkgs; do
         podman run --rm "$image" rpm -q --quiet "$p" || fail "$p missing in $image"

@@ -5,7 +5,7 @@
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
-name="oculus-policy-test-$$"
+name="orbylis-policy-test-$$"
 trap 'podman rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
@@ -22,8 +22,8 @@ mkdir "$tmp/registries.d"
 printf 'docker:\n  %s:\n    use-sigstore-attachments: true\n' "$reg" > "$tmp/registries.d/test.yaml"
 jq --arg repo "$reg/os-image" --arg a "$tmp/primary.pub" --arg b "$tmp/backup.pub" '
     .transports.docker as $d
-    | .transports.docker[$repo] = ($d["ghcr.io/oculus-desktop/os-image"] | .[0].keyPaths = [$a, $b])
-    | del(.transports.docker["ghcr.io/oculus-desktop/os-image"])
+    | .transports.docker[$repo] = ($d["ghcr.io/orbylis/os-image"] | .[0].keyPaths = [$a, $b])
+    | del(.transports.docker["ghcr.io/orbylis/os-image"])
 ' "$root/rootfs/etc/containers/policy.json" > "$tmp/policy.json"
 
 # push <repository:tag> [signing key]: a small image of its own, so each has its own digest

@@ -1,0 +1,13 @@
+// Orbylis Desktop: let active, local administrators queue the NVIDIA module-signing key for Secure Boot
+// enrollment from System Settings. mokutil only stages the request; the actual enrollment still requires
+// the user to confirm the one-time password in MokManager during the next boot.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/libexec/orbylis-nvidia-mok" &&
+        subject.isInGroup("wheel") && orbylisAtDesk(subject)) {
+        var cmd = action.lookup("command_line") || "";
+        if (/^\/usr\/libexec\/orbylis-nvidia-mok (check|enroll)$/.test(cmd)) {
+            return polkit.Result.YES;
+        }
+    }
+});

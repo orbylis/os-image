@@ -1,8 +1,8 @@
 #!/bin/bash
-# Mock-based test for rootfs/usr/libexec/oculus-upgrade-check: allowed, blocked, and everything that can't be told.
+# Mock-based test for rootfs/usr/libexec/orbylis-upgrade-check: allowed, blocked, and everything that can't be told.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../rootfs/usr/libexec/oculus-upgrade-check"
+script="$here/../rootfs/usr/libexec/orbylis-upgrade-check"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin" "$work/apps"
 
@@ -19,7 +19,7 @@ case " $* " in
     *) echo "${MOCK_DIGEST:-sha256:new}" ;;
 esac
 EOS
-cat > "$work/bin/oculus-app-access" <<'EOS'
+cat > "$work/bin/orbylis-app-access" <<'EOS'
 #!/bin/bash
 grep -q '^version 27.0$' || exit 2
 [ -z "${MOCK_BLOCKED:-}" ] && exit 0
@@ -28,8 +28,8 @@ exit 1
 EOS
 chmod +x "$work"/bin/*
 
-export PATH="$work/bin:$PATH" OCULUS_APPS_DIR="$work/apps" OCULUS_RUN_DIR="$work/run" MOCK_LOG="$work/log"
-export MOCK_LABEL="\"org.oculus.provides\":\"$(echo 'version 27.0' | gzip -9n | base64 -w0)\""
+export PATH="$work/bin:$PATH" ORBYLIS_APPS_DIR="$work/apps" ORBYLIS_RUN_DIR="$work/run" MOCK_LOG="$work/log"
+export MOCK_LABEL="\"org.orbylis.provides\":\"$(echo 'version 27.0' | gzip -9n | base64 -w0)\""
 : > "$MOCK_LOG"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -50,6 +50,6 @@ MOCK_DIGEST=sha256:old MOCK_BLOCKED=1 "$script" || fail "held back with nothing 
 
 if MOCK_OFFLINE=1 "$script" >/dev/null; then fail "allowed without an answer"; fi
 if MOCK_LABEL='' "$script" >/dev/null; then fail "allowed an image that says nothing"; fi
-if MOCK_LABEL='"org.oculus.provides":"nonsense"' "$script" >/dev/null 2>&1; then fail "allowed a broken list"; fi
+if MOCK_LABEL='"org.orbylis.provides":"nonsense"' "$script" >/dev/null 2>&1; then fail "allowed a broken list"; fi
 
 echo ok

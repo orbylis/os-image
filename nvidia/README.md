@@ -1,6 +1,6 @@
 # NVIDIA support
 
-Oculus ships **Universal Blue's prebuilt NVIDIA open kernel modules** (`ghcr.io/ublue-os/akmods-nvidia-open`, built for the
+Orbylis ships **Universal Blue's prebuilt NVIDIA open kernel modules** (`ghcr.io/ublue-os/akmods-nvidia-open`, built for the
 stock Fedora kernel and signed with their key, which Easy Anti-Cheat accepts) plus the matching userspace RPMs from the same
 image. Nothing is built or installed at runtime (`/usr` is read-only and host package changes are blocked). See ADR 0014.
 
@@ -12,15 +12,15 @@ image. Nothing is built or installed at runtime (`/usr` is read-only and host pa
 | `lib.sh` | Reads the kernel from the kmod RPM; Koji fallback for kernel packages. |
 | `ci-select.sh` | CI: resolves the akmods image (by digest), its driver and kernel, and whether Fedora's newest kernel is held back. |
 | `akmods-ublue.der` | Universal Blue's public module-signing certificate (for MOK enrollment). |
-| `oculus-module-signing.der` | The **retired** Oculus certificate, shipped only so `oculus-nvidia-mok` can have it removed from the firmware. |
+| `orbylis-module-signing.der` | The **retired** Orbylis certificate, shipped only so `orbylis-nvidia-mok` can have it removed from the firmware. |
 
 ## Kernel / driver
 
 The driver version and kernel come from `akmods-nvidia-open:main-<fedora>`. The `NVIDIA_AKMODS` build arg selects the image
 (CI passes it by digest; the default is the moving tag). `KERNEL_VERSION` and `NVIDIA_VERSION` are optional assertions that the
 build fails on when they differ. If Fedora has a newer kernel than the akmods, the image keeps the akmods' kernel and CI
-opens a `kernel-holdback` issue until they catch up. The chosen versions are image labels (`org.oculus.kernel.version`,
-`org.oculus.nvidia.version`) and `/usr/share/oculus/versions.json`. The live ISO reads the same labels so it uses the
+opens a `kernel-holdback` issue until they catch up. The chosen versions are image labels (`org.orbylis.kernel.version`,
+`org.orbylis.nvidia.version`) and `/usr/share/orbylis/versions.json`. The live ISO reads the same labels so it uses the
 identical kernel.
 
 The kernel also needs a build of `ghcr.io/ublue-os/akmods` (the gaming hardware modules). Universal Blue builds the two
@@ -30,15 +30,15 @@ akmods tagged with it. It fails only when no kernel has both.
 ## Secure Boot
 
 The modules are signed by Universal Blue (`ublue kernel`). Users enroll that public key once (MOK) through System Settings or
-first-run setup, with Universal Blue's published password; `oculus-nvidia-mok-check.service` re-checks every boot and when an
-NVIDIA GPU appears. On machines that enrolled the old Oculus key, the same service queues its removal together with the new key.
-Without enrollment on a Secure Boot machine the NVIDIA module cannot load and `oculus-nvidia-gate` lets nouveau drive the
+first-run setup, with Universal Blue's published password; `orbylis-nvidia-mok-check.service` re-checks every boot and when an
+NVIDIA GPU appears. On machines that enrolled the old Orbylis key, the same service queues its removal together with the new key.
+Without enrollment on a Secure Boot machine the NVIDIA module cannot load and `orbylis-nvidia-gate` lets nouveau drive the
 display instead.
 
 ## Local builds
 
 ```bash
-podman build -t oculus-os-image .   # pulls the newest akmods-nvidia-open:main-<fedora> from ghcr.io
+podman build -t orbylis-os-image .   # pulls the newest akmods-nvidia-open:main-<fedora> from ghcr.io
 ```
 
 `pin-kernel.sh` pins every package built from the kernel source RPM (`kernel-tools`, `python3-perf`, ...), not only

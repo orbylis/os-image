@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # New homes are subvolumes only on an encrypted Btrfs volume.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/rootfs/usr/libexec/oculus-home-default-storage"
+script="$(cd "$(dirname "$0")/.." && pwd)/rootfs/usr/libexec/orbylis-home-default-storage"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/bin"
@@ -16,7 +16,7 @@ SH
 chmod +x "$work/bin/"*
 
 check() {
-    TEST_FSTYPE=$1 TEST_KINDS=$2 PATH="$work/bin:$PATH" OCULUS_HOMED_CONF="$work/conf" bash "$script"
+    TEST_FSTYPE=$1 TEST_KINDS=$2 PATH="$work/bin:$PATH" ORBYLIS_HOMED_CONF="$work/conf" bash "$script"
     local got=no
     [ -f "$work/conf" ] && grep -qx DefaultStorage=subvolume "$work/conf" && got=yes
     [ "$got" = "$3" ] || { echo "FAIL: $1 '$2' gave $got, wanted $3" >&2; exit 1; }

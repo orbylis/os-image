@@ -98,7 +98,7 @@ fi
 # One abrupt end at an exact point, if asked for, before anything else
 if [ -n "${DIE:-}" ]; then
     status=0
-    OCULUS_MOVE_DIE=$DIE $mover --move $src $dst $db 16 0 || status=$?
+    ORBYLIS_MOVE_DIE=$DIE $mover --move $src $dst $db 16 0 || status=$?
     [ $status = 9 ] && echo died >&2
     [ $status = 9 ] || [ $status = 0 ] || { echo "mover failed with $status at $DIE" >&2; exit 1; }
 fi

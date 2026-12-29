@@ -2,7 +2,7 @@
 # The NVIDIA functions must get runtime power management on the "add" udev replays after the initramfs (where the
 # driver already bound, without these rules), and on a later "bind". Without it the discrete GPU never powers off.
 set -eu
-rules="$(dirname "$0")/../rootfs/usr/lib/udev/rules.d/80-oculus-nvidia-pm.rules"
+rules="$(dirname "$0")/../rootfs/usr/lib/udev/rules.d/80-orbylis-nvidia-pm.rules"
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 # sets_auto <action> <pci class>: is there a rule that turns runtime PM on for this NVIDIA function?

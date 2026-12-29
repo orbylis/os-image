@@ -1,0 +1,15 @@
+[Unit]
+Description=Finish encrypting the system volume
+Documentation=file:///usr/libexec/orbylis-disks-helper
+# While encrypting, or once afterwards to delete the sealed copy of the recovery key
+ConditionKernelCommandLine=|orbylis.encrypt
+ConditionPathExists=|/boot/orbylis/encrypt.cred
+ConditionPathExists=/usr/libexec/orbylis-disks-helper
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/orbylis-disks-helper finish-os-encrypt
+
+[Install]
+WantedBy=multi-user.target

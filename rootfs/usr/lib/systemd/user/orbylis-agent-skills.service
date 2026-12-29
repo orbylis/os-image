@@ -1,0 +1,11 @@
+[Unit]
+Description=Give coding agents the Orbylis skills
+Documentation=file:///usr/share/orbylis/skills
+
+[Service]
+Type=oneshot
+# Takes them away again when AI is off or a parent has not allowed agents
+ExecStart=/usr/bin/orbylis-agent --sync-skills
+
+[Install]
+WantedBy=default.target

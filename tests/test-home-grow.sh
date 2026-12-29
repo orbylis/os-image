@@ -1,7 +1,7 @@
 #!/usr/bin/bash
-# oculus-home-grow resizes only a homed LUKS btrfs home, and never fails.
+# orbylis-home-grow resizes only a homed LUKS btrfs home, and never fails.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/rootfs/usr/libexec/oculus-home-grow"
+script="$(cd "$(dirname "$0")/.." && pwd)/rootfs/usr/libexec/orbylis-home-grow"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/bin" "$tmp/home"
@@ -19,7 +19,7 @@ run() { : > "$tmp/calls"; MOUNT="$1" PATH="$tmp/bin:$PATH" "$script" "${2:-60001
 run '/dev/mapper/home-ada[/ada] btrfs'
 grep -qx "filesystem resize max $(realpath "$tmp/home")" "$tmp/calls"
 BTRFS_STATUS=1 run '/dev/mapper/home-ada[/ada] btrfs'
-for mount in '/dev/mapper/oculus-root[/var] btrfs' '/dev/mapper/home-ada ext4' '/dev/mapper/home-bob btrfs' ''; do
+for mount in '/dev/mapper/orbylis-root[/var] btrfs' '/dev/mapper/home-ada ext4' '/dev/mapper/home-bob btrfs' ''; do
     run "$mount"
     test ! -s "$tmp/calls"
 done

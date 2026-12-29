@@ -3,7 +3,7 @@
 # must be signed with the packages key (docs/adr/0034-signed-packages.md); the public key is read from the checkout,
 # never from the repo it verifies. PANTHEON_REPO_GPGCHECK=0 is only for a local test against an unsigned repo.
 set -eu
-key=/oculus-keys/oculus-packages.gpg
+key=/orbylis-keys/orbylis-packages.gpg
 if [ "${PANTHEON_REPO_GPGCHECK:-1}" = 0 ]; then
     echo "write-pantheon-repo: signature checks are OFF (local test build)" >&2
     check='gpgcheck=0'
@@ -13,9 +13,9 @@ else
 repo_gpgcheck=1
 gpgkey=file://$key"
 fi
-cat > /etc/yum.repos.d/oculus-pantheon.repo <<REPO
-[oculus-pantheon]
-name=Oculus Pantheon (build-time)
+cat > /etc/yum.repos.d/orbylis-pantheon.repo <<REPO
+[orbylis-pantheon]
+name=Orbylis Pantheon (build-time)
 baseurl=file:///localrepo
 enabled=1
 $check

@@ -1,10 +1,10 @@
 #!/bin/bash
-# Fail the image build when Fedora has moved past one of Oculus' rebuilds of its packages (the specs marked REBUILD in
-# oculus-desktop/packages, recognizable by ".oculusN" in the release). Without this the image would silently take
-# Fedora's newer package and lose our patches, or build against an outdated library. Run while the Oculus repo is
-# configured. Usage: check-rebuilds.sh [oculus-repo-id]
+# Fail the image build when Fedora has moved past one of Orbylis' rebuilds of its packages (the specs marked REBUILD in
+# orbylis/packages, recognizable by ".orbylisN" in the release). Without this the image would silently take
+# Fedora's newer package and lose our patches, or build against an outdated library. Run while the Orbylis repo is
+# configured. Usage: check-rebuilds.sh [orbylis-repo-id]
 set -euo pipefail
-repo="${1:-oculus-pantheon}"
+repo="${1:-orbylis-pantheon}"
 
 # name epoch version release source-name, newest of each
 query() {
@@ -12,10 +12,10 @@ query() {
         --queryformat '%{name} %{epoch} %{version} %{release} %{source_name}\n' "$@"
 }
 vercmp() { rpm --eval "%{lua:print(rpm.vercmp('$1', '$2'))}"; }
-# Our releases are Fedora's plus ".oculusN": compare what is left without it and the dist tag
-base() { sed -E 's/\.fc[0-9]+//; s/\.oculus[0-9]+//' <<<"$1"; }
+# Our releases are Fedora's plus ".orbylisN": compare what is left without it and the dist tag
+base() { sed -E 's/\.fc[0-9]+//; s/\.orbylis[0-9]+//' <<<"$1"; }
 
-ours="$(query --repo="$repo" | awk '$4 ~ /\.oculus[0-9]+/')"
+ours="$(query --repo="$repo" | awk '$4 ~ /\.orbylis[0-9]+/')"
 [ -n "$ours" ] || { echo "check-rebuilds: no rebuilds found in repo $repo" >&2; exit 1; }
 # shellcheck disable=SC2046
 fedora="$(query --disable-repo="$repo" $(awk '{print $1}' <<<"$ours"))"
@@ -25,8 +25,8 @@ failed=""
 while read -r name epoch version release source; do
     # Installed copies must be our build
     installed="$(rpm -q --qf '%{version}-%{release}\n' "$name" 2>/dev/null)" || installed=""
-    if [ -n "$installed" ] && ! grep -q '\.oculus[0-9]' <<<"$installed"; then
-        echo "check-rebuilds: $name is installed as $installed, not the Oculus build $version-$release" >&2
+    if [ -n "$installed" ] && ! grep -q '\.orbylis[0-9]' <<<"$installed"; then
+        echo "check-rebuilds: $name is installed as $installed, not the Orbylis build $version-$release" >&2
         failed=1
     fi
 
@@ -37,15 +37,15 @@ while read -r name epoch version release source; do
     [ "$order" != 0 ] || order="$(vercmp "$f_version" "$version")"
     [ "$order" != 0 ] || order="$(vercmp "$(base "$f_release")" "$(base "$release")")"
     if [ "$order" = 1 ]; then
-        echo "check-rebuilds: Fedora has $name $f_version-$f_release, newer than the Oculus rebuild $version-$release." >&2
-        echo "check-rebuilds: update specs/oculus-$source in oculus-desktop/packages and publish it." >&2
+        echo "check-rebuilds: Fedora has $name $f_version-$f_release, newer than the Orbylis rebuild $version-$release." >&2
+        echo "check-rebuilds: update specs/orbylis-$source in orbylis/packages and publish it." >&2
         failed=1
     fi
 done <<<"$ours"
 
 # A fork that takes a Fedora package's place says which version it stands for in its Provides. Fedora moving past it
 # means fixes we do not have, which its Obsoletes would hide.
-for pair in gnome-online-accounts:oculus-online-accounts; do
+for pair in gnome-online-accounts:orbylis-online-accounts; do
     name="${pair%:*}"; fork="${pair#*:}"
     stands_for="$(rpm -q --provides "$fork" | awk -v n="$name" '$1 == n && $2 == "=" {print $3; exit}')" || stands_for=""
     theirs="$(query --disable-repo="$repo" "$name" | awk -v n="$name" '$1 == n {print $3; exit}')"
@@ -54,7 +54,7 @@ for pair in gnome-online-accounts:oculus-online-accounts; do
         failed=1
     elif [ "$(vercmp "$theirs" "${stands_for%%-*}")" = 1 ]; then
         echo "check-rebuilds: Fedora has $name $theirs, newer than the ${stands_for%%-*} that $fork is built from." >&2
-        echo "check-rebuilds: merge it into oculus-desktop/$fork and release it." >&2
+        echo "check-rebuilds: merge it into orbylis-desktop/$fork and release it." >&2
         failed=1
     fi
 done

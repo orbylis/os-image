@@ -1,0 +1,17 @@
+# Orbylis Desktop: graphics mode for NVIDIA Optimus laptops (see /usr/libexec/orbylis-gpu-mode).
+# The mode is the kernel argument orbylis_gpu=intel|nvidia; without it the machine runs in Hybrid mode.
+IMPORT{cmdline}="orbylis_gpu"
+
+# Intel only: nothing binds the NVIDIA GPU (see /usr/libexec/orbylis-nvidia-gate), so take it, and the audio,
+# USB-C and other functions that share its power rail, off the PCI bus. With no device on the bus the platform
+# can cut power to it completely. A restart (or `echo 1 > /sys/bus/pci/rescan`) brings it back.
+ACTION=="add", SUBSYSTEM=="pci", ENV{orbylis_gpu}=="intel", ATTR{vendor}=="0x10de", ATTR{class}=="0x03*", ATTR{remove}="1"
+ACTION=="add", SUBSYSTEM=="pci", ENV{orbylis_gpu}=="intel", ATTR{vendor}=="0x10de", ATTR{class}=="0x0403*", ATTR{remove}="1"
+ACTION=="add", SUBSYSTEM=="pci", ENV{orbylis_gpu}=="intel", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c03*", ATTR{remove}="1"
+ACTION=="add", SUBSYSTEM=="pci", ENV{orbylis_gpu}=="intel", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c80*", ATTR{remove}="1"
+
+# NVIDIA only: make the compositor (gala/mutter) draw on the NVIDIA GPU instead of the integrated one.
+SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{orbylis_gpu}=="nvidia", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x10de", TAG+="mutter-device-preferred-primary"
+
+# Keep /run/orbylis/gpu-mode.json current when a GPU appears.
+ACTION=="add", SUBSYSTEM=="pci", ATTR{class}=="0x03*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="orbylis-gpu-mode-status.service"

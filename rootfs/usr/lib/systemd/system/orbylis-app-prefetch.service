@@ -1,0 +1,16 @@
+[Unit]
+Description=Download the apps the staged OS update will want
+ConditionPathExists=/usr/share/orbylis/preinstall.list
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=1h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/libexec/orbylis-network-unmetered
+ExecStart=/usr/bin/dbus-run-session -- /usr/libexec/orbylis-app-sync prefetch
+Nice=10
+IOSchedulingClass=idle
+Restart=on-failure
+RestartSec=10min

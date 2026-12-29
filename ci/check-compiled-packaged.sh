@@ -21,7 +21,7 @@ done < <(find "${dirs[@]}" -xdev -type f -printf '%D:%i %p\0' \
     | awk -v RS='\0' -v ORS='\0' -v list="$owned" 'BEGIN { RS = "\n"; while ((getline line < list) > 0) owned[line] = 1; RS = "\0" }
         { key = $1; sub(/^[^ ]+ /, ""); if (!(key in owned)) print }')
 if [ ${#found[@]} -gt 0 ]; then
-    echo "compiled files that no package owns (build them as packages in oculus-desktop/packages):" >&2
+    echo "compiled files that no package owns (build them as packages in orbylis/packages):" >&2
     printf '  %s\n' "${found[@]}" >&2
     exit 1
 fi

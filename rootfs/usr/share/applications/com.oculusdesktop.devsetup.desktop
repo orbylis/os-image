@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Developer Setup
-Comment=Set up git, SSH keys and commit signing, and check the developer platform
-# The default terminal; the shell afterwards keeps the output on screen
-Exec=sh -c "oculus-dev setup; exec \\"\\${SHELL:-bash}\\""
-Icon=utilities-terminal
-Terminal=true
-Categories=Development;

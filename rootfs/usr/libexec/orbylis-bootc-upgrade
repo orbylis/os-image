@@ -1,0 +1,9 @@
+#!/bin/sh
+# Orbylis Desktop: `bootc upgrade` with machine-readable progress for System Settings (run via pkexec).
+# bootc writes JSON progress lines to --progress-fd, which must be a pipe and cannot be 0, 1 or 2, and pkexec closes
+# every descriptor above 2: so the descriptor is made here, from the caller's stdout. Human-readable output goes to
+# stderr. Takes no arguments (polkit rule 50-orbylis-bootc allows exactly this command).
+[ "$#" -eq 0 ] || { echo "usage: orbylis-bootc-upgrade" >&2; exit 2; }
+# Not if an installed app would stop working
+/usr/libexec/orbylis-upgrade-check || exit 1
+exec /usr/bin/bootc upgrade --progress-fd 3 3>&1 1>&2

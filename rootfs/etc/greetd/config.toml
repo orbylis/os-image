@@ -1,10 +1,10 @@
-# Oculus Desktop: greetd running the Pantheon greeter (gala in greeter mode launches
-# com.oculusdesktop.greeter-session-manager, which starts the greeter; it talks to $GREETD_SOCK).
+# Orbylis Desktop: greetd running the Pantheon greeter (gala in greeter mode launches
+# org.orbylis.greeter-session-manager, which starts the greeter; it talks to $GREETD_SOCK).
 [terminal]
 vt = 1
 
 # gala/greeter stdout+stderr go to the journal instead of tty1: otherwise "libmutter-Message: Running
 # Mutter(Gala)..." flashes on the console between the Plymouth splash and the greeter.
 [default_session]
-command = "systemd-cat -t oculus-greeter env GALA_SESSION_TYPE=greeter XDG_CURRENT_DESKTOP=Pantheon gala --wayland"
+command = "systemd-cat -t orbylis-greeter env GALA_SESSION_TYPE=greeter XDG_CURRENT_DESKTOP=Pantheon gala --wayland"
 user = "greetd"

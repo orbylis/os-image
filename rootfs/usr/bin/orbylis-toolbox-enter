@@ -1,0 +1,44 @@
+#!/bin/sh
+# Orbylis Desktop: enter the standard Toolbox (fedora-toolbox-<release>), creating it first if needed, from the Fedora
+# image that matches this release. (Orbylis is built on Fedora but its os-release has ID=orbylis, so plain "toolbox
+# create" cannot pick a distro, and a plain "toolbox enter" looks for the wrong container name.)
+# Used by Terminal's "New Tab in Toolbox".
+
+# Terminal closes a tab as soon as its program ends, so keep a failure on screen until it has been read.
+fail() {
+    status=$1
+    shift
+    echo "$*" >&2
+    if [ -t 0 ]; then
+        printf 'Press Enter to close. ' >&2
+        read -r _
+    fi
+    exit "$status"
+}
+
+command -v toolbox >/dev/null 2>&1 || fail 1 "toolbox is not installed"
+
+dev_packages=1
+if [ "${1:-}" = "--no-dev-packages" ]; then dev_packages=0; shift; fi
+
+release=$(. /usr/lib/os-release 2>/dev/null; printf %s "$BASE_VERSION_ID")
+[ -n "$release" ] || release=$(rpm -E %fedora 2>/dev/null)
+case "$release" in
+    ''|*[!0-9]*) fail 1 "cannot determine the Fedora release for the toolbox image" ;;
+esac
+name="fedora-toolbox-$release"
+
+# Other containers are left alone: they may belong to a project or a test run
+if podman container exists "$name"; then
+    exec toolbox enter --container "$name"
+fi
+
+echo "Creating a Fedora $release toolbox (downloads the image on first use)..."
+toolbox --assumeyes create --distro fedora --release "$release" "$name" || fail $? "Could not create the toolbox."
+# Native build tooling (gcc, cmake, gdb, ...), installed once; failures never block entering the toolbox.
+list=/usr/share/orbylis/toolbox-dev-packages.txt
+if [ "$dev_packages" = 1 ] && [ -r "$list" ]; then
+    echo "Installing build tools in the toolbox (once)..."
+    toolbox run --container "$name" sudo dnf -y install $(grep -vE '^\s*(#|$)' "$list") || echo "Could not install the build tools; continuing." >&2
+fi
+exec toolbox enter --container "$name"

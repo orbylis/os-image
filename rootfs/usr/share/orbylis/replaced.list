@@ -1,0 +1,4 @@
+# Default apps Orbylis has dropped, each followed by its successor. The old one is uninstalled once the successor is
+# there, if it was installed from the orbylis remote. Data only: a running system also reads this from a staged image.
+org.gnome.FileRoller org.orbylis.archives
+org.gnome.font-viewer org.orbylis.fonts

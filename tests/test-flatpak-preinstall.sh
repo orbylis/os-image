@@ -1,12 +1,12 @@
 #!/bin/bash
-# Test for rootfs/usr/libexec/oculus-flatpak-preinstall against real libflatpak: a throwaway repository with a tiny
+# Test for rootfs/usr/libexec/orbylis-flatpak-preinstall against real libflatpak: a throwaway repository with a tiny
 # runtime and two apps, installed into a scratch installation. Nothing is downloaded and the system is not touched.
 # Needs flatpak, python3-gi and the Flatpak typelib.
 # Checks: installs what is missing, runtime included; reports progress; a removed app is not reinstalled; an app that
 # cannot be installed makes it exit non-zero and is retried.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../rootfs/usr/libexec/oculus-flatpak-preinstall"
+script="$here/../rootfs/usr/libexec/orbylis-flatpak-preinstall"
 work=$(mktemp -d /var/tmp/preinstall-test.XXXXXX); trap 'rm -rf "$work"' EXIT
 fail() { echo "FAIL: $*" >&2; exit 1; }
 arch=$(flatpak --default-arch)
@@ -22,16 +22,16 @@ build() {    # build <directory> <metadata> [--runtime]
 app() { build "$work/$1" "[Application]\nname=$1\nruntime=com.example.Platform/$arch/stable\n"; flatpak build-update-repo "$work/repo" >/dev/null; }
 build "$work/rt" "[Runtime]\nname=com.example.Platform\n" --runtime
 app com.example.One; app com.example.Two
-flatpak remote-add --user --no-gpg-verify oculus "$work/repo"
+flatpak remote-add --user --no-gpg-verify orbylis "$work/repo"
 
-export OCULUS_PREINSTALL_INSTALLATION="$work/inst" OCULUS_PREINSTALL_LIST="$work/list" \
-    OCULUS_PREINSTALL_STATE="$work/state" OCULUS_PREINSTALL_STATUS="$work/run/status.json" \
-    OCULUS_REPLACED_LIST="$here/../rootfs/usr/share/oculus/replaced.list" OCULUS_APP_SYNC_STATUS="$work/sync.json"
+export ORBYLIS_PREINSTALL_INSTALLATION="$work/inst" ORBYLIS_PREINSTALL_LIST="$work/list" \
+    ORBYLIS_PREINSTALL_STATE="$work/state" ORBYLIS_PREINSTALL_STATUS="$work/run/status.json" \
+    ORBYLIS_REPLACED_LIST="$here/../rootfs/usr/share/orbylis/replaced.list" ORBYLIS_APP_SYNC_STATUS="$work/sync.json"
 # not `flatpak info`: it aborts on these bare test apps (flatpak 1.18)
 installed() { flatpak list --user --all --columns=application | grep -qx "$1"; }
-status() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["state"], d["fraction"])' "$OCULUS_PREINSTALL_STATUS"; }
+status() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["state"], d["fraction"])' "$ORBYLIS_PREINSTALL_STATUS"; }
 
-printf '# comment\n\ncom.example.One\ncom.example.Two extra\n' > "$OCULUS_PREINSTALL_LIST"
+printf '# comment\n\ncom.example.One\ncom.example.Two extra\n' > "$ORBYLIS_PREINSTALL_LIST"
 # run through a wrapper that records every status written
 python3 -I -B - "$script" > "$work/states" <<'PY' || fail "first run should succeed"
 import sys, importlib.util, importlib.machinery
@@ -61,7 +61,7 @@ flatpak uninstall --user --noninteractive -y com.example.One >/dev/null
 "$script" || fail "second run should succeed"
 ! installed com.example.One || fail "an app the user removed must not come back"
 
-printf 'com.example.Three\n' >> "$OCULUS_PREINSTALL_LIST"
+printf 'com.example.Three\n' >> "$ORBYLIS_PREINSTALL_LIST"
 if "$script" 2>/dev/null; then fail "a missing app must exit non-zero"; fi
 [ "$(status)" = "failed 0.0" ] || fail "status after failure: $(status)"
 app com.example.Three
@@ -69,19 +69,19 @@ app com.example.Three
 installed com.example.Three || fail "the failed app is retried"
 
 # a replaced default app goes once its successor is there, and only if it came from us
-old=org.gnome.FileRoller new=com.oculusdesktop.archives
+old=org.gnome.FileRoller new=org.orbylis.archives
 app "$old"
-printf '%s\n' "$old" > "$OCULUS_PREINSTALL_LIST"
+printf '%s\n' "$old" > "$ORBYLIS_PREINSTALL_LIST"
 "$script" || fail "installing the old default"
-printf '%s\n' "$new" > "$OCULUS_PREINSTALL_LIST"
+printf '%s\n' "$new" > "$ORBYLIS_PREINSTALL_LIST"
 if "$script" 2>/dev/null; then fail "the successor is not published yet"; fi
 installed "$old" || fail "the old app stays while its successor is missing"
 app "$new"
 "$script" || fail "installing the successor"
 installed "$new" || fail "the successor is installed"
 ! installed "$old" || fail "the old app is removed"
-[ ! -e "$OCULUS_PREINSTALL_STATE/$old" ] || fail "the removal happens once"
-flatpak install --user --noninteractive -y oculus "$old" >/dev/null
+[ ! -e "$ORBYLIS_PREINSTALL_STATE/$old" ] || fail "the removal happens once"
+flatpak install --user --noninteractive -y orbylis "$old" >/dev/null
 "$script" || fail "run after the user put it back"
 installed "$old" || fail "an app the user installed again must stay"
 flatpak uninstall --user --noninteractive -y "$old" >/dev/null
@@ -89,16 +89,16 @@ flatpak uninstall --user --noninteractive -y "$old" >/dev/null
 # from another remote: the user's own, even with our marker
 flatpak remote-add --user --no-gpg-verify elsewhere "$work/repo"
 flatpak install --user --noninteractive -y elsewhere "$old" >/dev/null
-touch "$OCULUS_PREINSTALL_STATE/$old"
+touch "$ORBYLIS_PREINSTALL_STATE/$old"
 "$script" || fail "run with a copy from elsewhere"
 installed "$old" || fail "a copy from another remote must stay"
 
 # offline: the remote cannot be read
-printf 'com.example.Four\n' >> "$OCULUS_PREINSTALL_LIST"; mv "$work/repo" "$work/away"
+printf 'com.example.Four\n' >> "$ORBYLIS_PREINSTALL_LIST"; mv "$work/repo" "$work/away"
 if "$script" 2>/dev/null; then fail "an unreachable remote must exit non-zero"; fi
 [ "$(status)" = "failed 0.0" ] || fail "status when offline: $(status)"
-# while oculus-app-sync works, this waits its turn
+# while orbylis-app-sync works, this waits its turn
 mv "$work/away" "$work/repo"
-echo '{"state": "working"}' > "$OCULUS_APP_SYNC_STATUS"
-if "$script" 2>/dev/null; then fail "must wait for oculus-app-sync"; fi
+echo '{"state": "working"}' > "$ORBYLIS_APP_SYNC_STATUS"
+if "$script" 2>/dev/null; then fail "must wait for orbylis-app-sync"; fi
 echo "ok"

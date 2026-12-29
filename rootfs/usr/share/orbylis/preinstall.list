@@ -1,0 +1,19 @@
+# Flatpak apps installed from the orbylis remote on first boot (one app ID per line).
+# The same default set elementary OS ships as Flatpaks, plus the browser. orbylis-flatpak-preinstall installs each
+# entry once: an app the user later removes is not reinstalled, and a newly added line appears after an image update.
+org.orbylis.archives
+org.orbylis.calculator
+org.orbylis.calendar
+org.orbylis.camera
+org.orbylis.capnet-assist
+org.orbylis.code
+org.orbylis.fonts
+org.orbylis.mail
+org.orbylis.maps
+org.orbylis.music
+org.orbylis.photos
+org.orbylis.screenshot
+org.orbylis.tasks
+org.orbylis.videos
+org.orbylis.web
+org.gnome.Papers

@@ -1,0 +1,68 @@
+# Orbylis Desktop service defaults
+enable greetd.service
+# GRUB stays hidden on a normal boot
+enable orbylis-boot-menu.service
+enable orbylis-boot-good.timer
+# PIN sign-in at the login and lock screens
+enable orbylis-pin.socket
+enable orbylis-passkey.socket
+enable orbylis-afterimage.socket
+enable systemd-homed.service
+# LUKS home folders to btrfs subvolumes, at the next sign-in (ADR 0028)
+enable orbylis-home-migrate.socket
+enable orbylis-home-migrate-recover.service
+# Debug symbols for crashes of what Orbylis builds, fetched when a debugger asks
+enable orbylis-debuginfod.socket
+# The login screen offers to encrypt an unencrypted computer (ADR 0028)
+enable orbylis-encrypt-offer.socket
+# New homes are subvolumes on an encrypted disk
+enable orbylis-home-default-storage.service
+# homed writes ~/.identity with the wrong owner when it updates a signed-in account
+enable orbylis-home-identity.service
+enable orbylis-home-identity.path
+enable stratisd.service
+enable podman.socket
+enable firewalld.service
+enable chronyd.service
+enable upower.service
+enable tuned.service
+enable tuned-ppd.service
+enable bootc-fetch-apply-updates.timer
+enable malcontent-webd.service
+enable malcontent-webd-update.service
+enable malcontent-webd-update.timer
+# Parental controls across devices; does nothing on the network until a parent is invited
+enable orbylis-familyd.service
+# Services that Flatpaks ship (orbylis-app-services): watches for installs, and runs what was left for the next boot
+enable orbylis-app-servicesd.service
+enable orbylis-app-services-boot.service
+# Android apps are opt-in: the Android Apps app's setup enables this (orbylis-android)
+disable waydroid-container.service
+# RGB lighting (orbylis-lighting); it starts the OpenRGB server itself
+enable orbylis-lightingd.service
+enable orbylis-bootc-status.timer
+enable orbylis-bootc-status.path
+enable orbylis-home-space.timer
+enable orbylis-appstream-refresh.service
+enable orbylis-flatpak-signing.service
+enable orbylis-flatpak-preinstall.service
+# Apps brought up to a new OS image before anyone logs in
+enable orbylis-app-sync.service
+enable orbylis-app-sync-gate.service
+enable orbylis-app-prefetch.path
+enable orbylis-flatpak-extensions.service
+enable orbylis-flatpak-extensions.timer
+enable orbylis-flatpak-extensions.path
+enable cups.socket
+enable switcheroo-control.service
+enable orbylis-nvidia-mok-check.service
+enable orbylis-virtual-camera.service
+enable orbylis-gpu-mode-status.service
+enable nvidia-suspend.service
+enable nvidia-resume.service
+enable nvidia-hibernate.service
+enable nvidia-powerd.service
+# Developer platform
+enable orbylis-mkcert-ca.service
+enable pcscd.socket
+enable orbylis-encrypt-finish.service

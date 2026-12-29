@@ -1,0 +1,35 @@
+# Orbylis Desktop system-wide dconf defaults. Users can override per-user.
+# TODO(verify): key names against installed schemas.
+
+[io/elementary/desktop/wingpanel]
+use-transparency=true
+
+[io/elementary/files/preferences]
+singleclick-select=false
+
+[io/elementary/terminal/settings]
+audible-bell=false
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/orbylis-watson-day.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/orbylis-watson-night.jpg'
+picture-options='zoom'
+
+[org/gnome/desktop/interface]
+color-scheme='default'
+icon-theme='elementary'
+gtk-theme='io.elementary.stylesheet.blueberry'
+font-name='Inter 9'
+document-font-name='Inter 10'
+monospace-font-name='Adwaita Mono 10'
+
+[org/gnome/desktop/wm/preferences]
+button-layout='close:maximize'
+
+[org/gnome/epiphany]
+default-search-engine='DuckDuckGo'
+enable-webextensions=true
+
+[org/gnome/epiphany/web]
+enable-itp=true
+enable-mouse-gestures=true

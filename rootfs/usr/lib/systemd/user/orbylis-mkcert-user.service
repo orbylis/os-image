@@ -1,0 +1,11 @@
+[Unit]
+Description=Trust the local development CA for this user and create a localhost certificate
+ConditionPathExists=!%h/.local/share/orbylis/mkcert-user-done
+ConditionPathExists=/var/lib/orbylis/mkcert/rootCA.pem
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/orbylis-mkcert-user
+
+[Install]
+WantedBy=default.target

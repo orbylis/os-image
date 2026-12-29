@@ -1,0 +1,16 @@
+[Unit]
+Description=Encrypt the system volume
+ConditionKernelCommandLine=orbylis.encrypt
+DefaultDependencies=no
+After=systemd-udevd.service systemd-udev-trigger.service systemd-vconsole-setup.service plymouth-start.service
+# Unsealing needs the security chip, whose driver may still be loading: without this it could ask for the key
+After=tpm2.target
+Wants=tpm2.target
+Before=sysroot.mount systemd-fsck-root.service initrd-root-device.target cryptsetup-pre.target
+Wants=cryptsetup-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/orbylis-encrypt-root
+TimeoutSec=0

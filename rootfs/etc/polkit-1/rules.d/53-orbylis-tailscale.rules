@@ -1,0 +1,16 @@
+// Orbylis Desktop: let active, local administrators turn Tailscale on or off from System Settings and onboarding.
+// Reading the state needs no prompt. Enabling or disabling tailscaled changes a system service, so it asks an
+// administrator to authenticate.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.freedesktop.policykit.exec" &&
+        action.lookup("program") === "/usr/libexec/orbylis-tailscale" &&
+        subject.isInGroup("wheel") && orbylisAtDesk(subject)) {
+        var cmd = action.lookup("command_line") || "";
+        if (/^\/usr\/libexec\/orbylis-tailscale status$/.test(cmd)) {
+            return polkit.Result.YES;
+        }
+        if (/^\/usr\/libexec\/orbylis-tailscale (enable|disable|set-server( [^ ]*)?)$/.test(cmd)) {
+            return polkit.Result.AUTH_ADMIN_KEEP;
+        }
+    }
+});

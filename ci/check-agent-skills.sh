@@ -1,9 +1,9 @@
 #!/bin/bash
-# Fails when an agent skill names something the system does not have. Runs in the image build, or on any Oculus system:
+# Fails when an agent skill names something the system does not have. Runs in the image build, or on any Orbylis system:
 # check-agent-skills.sh [SKILLS_DIR]
 set -eu
-dir=${1:-/usr/share/oculus/skills}
-# An oculus-agent from before the skills
+dir=${1:-/usr/share/orbylis/skills}
+# An orbylis-agent from before the skills
 [ -d "$dir" ] || { echo "no agent skills in $dir; nothing to check"; exit 0; }
 bad=0
 missing() { echo "agent skills: $1" >&2; bad=1; }
@@ -19,8 +19,8 @@ for c in $commands; do
     command -v "$c" >/dev/null || missing "no command $c"
 done
 
-# Every oculus-* program a skill names
-for c in $(grep -rhoE '`oculus-(dev|vm|agent|coredump-debug|toolbox-enter)\b' "$dir" | tr -d '`' | sort -u); do
+# Every orbylis-* program a skill names
+for c in $(grep -rhoE '`orbylis-(dev|vm|agent|coredump-debug|toolbox-enter)\b' "$dir" | tr -d '`' | sort -u); do
     command -v "$c" >/dev/null || missing "no command $c"
 done
 
@@ -32,7 +32,7 @@ for s in $(grep -rhoE '(^S=|gsettings (get|set|reset|list-recursively|list-keys|
     printf '%s\n' "$schemas" | grep -qE "^${s//./\\.}(\.|$)" && continue
     case "$s" in
         # Relocatable, so not listed; and D-Bus interfaces
-        org.gnome.settings-daemon.plugins.media-keys.custom-keybinding*|io.elementary.pantheon.AccountsService) continue ;;
+        org.gnome.settings-daemon.plugins.media-keys.custom-keybinding*|org.orbylis.pantheon.AccountsService) continue ;;
     esac
     missing "no settings schema $s"
 done

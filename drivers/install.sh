@@ -29,13 +29,13 @@ dnf -y install --disablerepo='*' --setopt=install_weak_deps=False "${pkgs[@]}"
 dnf clean all
 
 # Microsoft's dongle firmware comes inside Universal Blue's package and we have no licence to redistribute it:
-# the user downloads it themself (/usr/libexec/oculus-xbox-firmware)
+# the user downloads it themself (/usr/libexec/orbylis-xbox-firmware)
 rm -f /usr/lib/firmware/xow_dongle*.bin
 [ -z "$(find /usr/lib/firmware -name 'xow_dongle*' -o -name 'xone_dongle*')" ] || fail "dongle firmware left in the image"
 # Disabling mt76x2u for every machine would take away some MediaTek USB Wi-Fi adapters; only the Xbox dongle is
-# moved off it (82-oculus-xbox-dongle.rules)
+# moved off it (82-orbylis-xbox-dongle.rules)
 rm -f /usr/lib/modprobe.d/xone.conf
-# Loaded by oculus-virtual-camera.service instead: under Secure Boot without the key, a modules-load.d entry leaves
+# Loaded by orbylis-virtual-camera.service instead: under Secure Boot without the key, a modules-load.d entry leaves
 # systemd-modules-load failed on every boot
 rm /usr/lib/modules-load.d/v4l2loopback.conf
 
@@ -47,7 +47,7 @@ sed -i 's/^\(ACTION=="bind", .*ENV{ID_XPADNEO_SUPPORTED}="1"\)$/TEST=="\/sys\/mo
     || fail "$rules changed shape"
 
 # Razer headsets and accessories only get lighting from OpenRazer, which OpenRGB already does: leave their devices
-# alone (oculus-drivers.conf blocks the modules too)
+# alone (orbylis-drivers.conf blocks the modules too)
 rules=/usr/lib/udev/rules.d/99-razer.rules
 for d in razerkraken razeraccessory; do
     grep -q "ENV{RAZER_DRIVER}=\"$d\"" "$rules" || fail "$rules changed shape ($d)"

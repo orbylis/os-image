@@ -1,4 +1,4 @@
-# Fonts for everyone (oculus-fontsd) live in /var, because /usr is read-only; fontconfig and Flatpak read them at
+# Fonts for everyone (orbylis-fontsd) live in /var, because /usr is read-only; fontconfig and Flatpak read them at
 # /usr/local/share/fonts. A mount and not a link: WebKitGTK's sandbox refuses to mount onto a link, and every program
 # of the image that shows a web page crashed.
 [Unit]

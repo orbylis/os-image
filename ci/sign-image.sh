@@ -4,11 +4,11 @@
 # image ships.
 # Usage: sign-image.sh <image@digest> [registry-token]
 # Env:   COSIGN_PRIVATE_KEY, COSIGN_PASSWORD (the primary key pair)
-#        OCULUS_ROOT (tests: the os-image checkout)
+#        ORBYLIS_ROOT (tests: the os-image checkout)
 set -euo pipefail
 image="${1:?image@digest}"
-root="${OCULUS_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-pub="$root/rootfs/usr/share/oculus/keys/oculus-os.pub"
+root="${ORBYLIS_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+pub="$root/rootfs/usr/share/orbylis/keys/orbylis-os.pub"
 policy="$root/rootfs/etc/containers/policy.json"
 case "$image" in *@sha256:*) ;; *) echo "sign: $image is not pinned by digest" >&2; exit 1 ;; esac
 

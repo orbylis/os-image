@@ -1,5 +1,5 @@
 #!/bin/bash
-# oculus-nvidia-mok check with a fake firmware and fake hardware.
+# orbylis-nvidia-mok check with a fake firmware and fake hardware.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
@@ -9,9 +9,9 @@ cat > "$tmp/bin/mokutil" <<'M'
 #!/bin/sh
 case "$1" in
 --sb-state) echo "SecureBoot $SB" ;;
---test-key) [ -e "$OCULUS_ROOT/enrolled" ] && echo "x is already enrolled" || echo "x is not enrolled" ;;
---list-new) [ -e "$OCULUS_ROOT/queued" ] && echo "CN=ublue kernel" || true ;;
---import) cat >/dev/null; : > "$OCULUS_ROOT/queued" ;;
+--test-key) [ -e "$ORBYLIS_ROOT/enrolled" ] && echo "x is already enrolled" || echo "x is not enrolled" ;;
+--list-new) [ -e "$ORBYLIS_ROOT/queued" ] && echo "CN=ublue kernel" || true ;;
+--import) cat >/dev/null; : > "$ORBYLIS_ROOT/queued" ;;
 esac
 M
 printf '#!/bin/sh\ncase "$2" in *p0000024E) echo razerkbd ;; *) echo razerkraken ;; esac\n' > "$tmp/bin/modprobe"
@@ -21,16 +21,16 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 # fresh [done]: an empty machine
 fresh() {
     r="$tmp/r"; rm -rf "$r"
-    mkdir -p "$r/sys/firmware/efi" "$r/usr/share/oculus/secureboot" "$r/var/lib/oculus"
-    : > "$r/usr/share/oculus/secureboot/akmods-ublue.der"
-    [ "${1:-}" != done ] || : > "$r/var/lib/oculus/initial-setup.done"
+    mkdir -p "$r/sys/firmware/efi" "$r/usr/share/orbylis/secureboot" "$r/var/lib/orbylis"
+    : > "$r/usr/share/orbylis/secureboot/akmods-ublue.der"
+    [ "${1:-}" != done ] || : > "$r/var/lib/orbylis/initial-setup.done"
 }
 razer() { mkdir -p "$r/sys/bus/hid/devices/0003:1532:$1.0001"; echo "hid:v00001532p0000$1" > "$r/sys/bus/hid/devices/0003:1532:$1.0001/modalias"; }
 dongle() { mkdir -p "$r/sys/bus/usb/devices/1-2"; echo 045e > "$r/sys/bus/usb/devices/1-2/idVendor"; echo 02fe > "$r/sys/bus/usb/devices/1-2/idProduct"; }
 # expect <what> <status> <key> <reasons>
 expect() {
-    PATH="$tmp/bin:$PATH" SB="${SB:-enabled}" OCULUS_ROOT="$r" "$root/rootfs/usr/libexec/oculus-nvidia-mok" check
-    got="$(jq -r '"\(.status) \(.key) \(.reasons | join(","))"' "$r/run/oculus/mok-status.json")"
+    PATH="$tmp/bin:$PATH" SB="${SB:-enabled}" ORBYLIS_ROOT="$r" "$root/rootfs/usr/libexec/orbylis-nvidia-mok" check
+    got="$(jq -r '"\(.status) \(.key) \(.reasons | join(","))"' "$r/run/orbylis/mok-status.json")"
     [ "$got" = "$2 $3 $4" ] || fail "$1: got '$got'"
 }
 

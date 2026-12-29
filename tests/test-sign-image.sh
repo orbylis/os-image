@@ -4,7 +4,7 @@ set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/bin" "$tmp/os/rootfs/usr/share/oculus/keys" "$tmp/os/rootfs/etc/containers"
+mkdir -p "$tmp/bin" "$tmp/os/rootfs/usr/share/orbylis/keys" "$tmp/os/rootfs/etc/containers"
 cat > "$tmp/bin/cosign" <<'FAKE'
 #!/bin/bash
 echo "$*" >> "$LOG"
@@ -13,7 +13,7 @@ FAKE
 chmod +x "$tmp/bin/cosign"
 
 image="registry.example/os@sha256:0123"
-run() { LOG="$tmp/log" PATH="$tmp/bin:$PATH" OCULUS_ROOT="$tmp/os" "$root/ci/sign-image.sh" "$image" >/dev/null 2>&1; }
+run() { LOG="$tmp/log" PATH="$tmp/bin:$PATH" ORBYLIS_ROOT="$tmp/os" "$root/ci/sign-image.sh" "$image" >/dev/null 2>&1; }
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
 # No key, no policy yet: keyless only
@@ -26,10 +26,10 @@ if COSIGN_PRIVATE_KEY= run; then fail "released without a key"; fi
 if COSIGN_PRIVATE_KEY=k run; then fail "released without a public key"; fi
 
 # Both signatures, then verification
-touch "$tmp/os/rootfs/usr/share/oculus/keys/oculus-os.pub"
+touch "$tmp/os/rootfs/usr/share/orbylis/keys/orbylis-os.pub"
 : > "$tmp/log"; COSIGN_PRIVATE_KEY=k run || fail "signed release refused"
 grep -qx "sign --yes --key env://COSIGN_PRIVATE_KEY $image" "$tmp/log" || fail "no key signature"
-grep -q "^verify --key .*oculus-os.pub $image\$" "$tmp/log" || fail "not verified"
+grep -q "^verify --key .*orbylis-os.pub $image\$" "$tmp/log" || fail "not verified"
 
 if COSIGN_PRIVATE_KEY=k FAIL_VERIFY=1 run; then fail "released a signature that does not verify"; fi
 image="registry.example/os:latest"

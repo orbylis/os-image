@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Identity files of an ID mapped home go back to nobody; other homes and symlinks are left alone.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/.." && pwd)/rootfs/usr/libexec/oculus-home-identity"
+script="$(cd "$(dirname "$0")/.." && pwd)/rootfs/usr/libexec/orbylis-home-identity"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/bin"
@@ -32,7 +32,7 @@ printf '%s\n' "$homes/wrong.homedir/.identity" "$homes/wrong.homedir/.identity-b
     "$homes/plain.homedir/.identity" "$homes/linked.homedir/.identity" > "$OWNED_WRONG"
 touch "$CHOWNED"
 
-PATH="$work/bin:$PATH" OCULUS_HOMES=$homes bash "$script" > /dev/null
+PATH="$work/bin:$PATH" ORBYLIS_HOMES=$homes bash "$script" > /dev/null
 
 want="-R -P -h 65534:65534 $homes/wrong.homedir/.identity
 -R -P -h 65534:65534 $homes/wrong.homedir/.identity-blob"

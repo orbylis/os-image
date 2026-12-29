@@ -1,27 +1,27 @@
 #!/bin/bash
-# The greetd PAM stack and SELinux module that put the login keyring behind the TPM (oculus-desktop/oculus-keyring).
+# The greetd PAM stack and SELinux module that put the login keyring behind the TPM (orbylis/orbylis-keyring).
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)/rootfs"
 pam="$root/etc/pam.d/greetd"
 line() { grep -nE "$1" "$pam" | head -1 | cut -d: -f1; }
 
 system_auth="$(line '^auth +substack +system-auth')"
-hook="$(line '^auth +optional +pam_exec\.so expose_authtok /usr/libexec/oculus-keyring-pam-auth$')"
+hook="$(line '^auth +optional +pam_exec\.so expose_authtok /usr/libexec/orbylis-keyring-pam-auth$')"
 oo7_auth="$(line '^-auth +optional +pam_oo7\.so')"
 # The hook needs the verified password, and must run before the keyring is touched
 [ "$system_auth" -lt "$hook" ] && [ "$hook" -lt "$oo7_auth" ]
 
 # success=1 jumps over exactly the next line, which has to be pam_oo7: a password would override the TPM key
-skip="$(line '^session +\[success=1 default=ignore\] +pam_exec\.so quiet quiet_log /usr/libexec/oculus-keyring skip-pam-oo7$')"
+skip="$(line '^session +\[success=1 default=ignore\] +pam_exec\.so quiet quiet_log /usr/libexec/orbylis-keyring skip-pam-oo7$')"
 oo7_session="$(line '^-session +optional +pam_oo7\.so auto_start')"
 [ "$((skip + 1))" -eq "$oo7_session" ]
 
 # The vault mark is made only once a session opens, which a wrong password never gets to, and after pam_systemd
 # (in system-auth) has named the session
 session_auth="$(line '^session +include +system-auth')"
-vault="$(line '^session +optional +pam_exec\.so quiet quiet_log /usr/libexec/oculus-keyring session$')"
+vault="$(line '^session +optional +pam_exec\.so quiet quiet_log /usr/libexec/orbylis-keyring session$')"
 [ "$session_auth" -lt "$vault" ]
 
-grep -q '"/usr/libexec/oculus-keyring-pam-auth" file (system_u object_r xdm_unconfined_exec_t' \
-    "$root/usr/share/oculus/selinux/oculus-keyring.cil"
+grep -q '"/usr/libexec/orbylis-keyring-pam-auth" file (system_u object_r xdm_unconfined_exec_t' \
+    "$root/usr/share/orbylis/selinux/orbylis-keyring.cil"
 echo "ok: keyring PAM stack"

@@ -1,0 +1,40 @@
+# Orbylis Desktop user service defaults
+enable orbylis-update-notifier.timer
+# Secret Service (oo7): started at login; also bus-activatable via
+# /usr/share/dbus-1/services/org.freedesktop.secrets.service (Fedora ships no activation file)
+enable oo7-daemon.service
+# Pantheon session services whose [Install] hooks them to gnome-session-initialized.target. Without a preset
+# they stay disabled, so no polkit agent runs (Settings "Unlock" buttons do nothing) and no Bluetooth agent.
+enable org.orbylis.desktop.agent-polkit.service
+enable org.orbylis.settings-daemon.service
+enable org.orbylis.bluetooth.service
+# Tailscale integration: receives sent files and pauses the exit node on captive portals. Idle until Tailscale is turned on.
+enable org.orbylis.tailscale.service
+# Housekeeping (Settings > Security & Privacy, onboarding) writes ~/.config/user-tmpfiles.d/*.conf; this timer
+# runs `systemd-tmpfiles --user --clean` daily. Enable it up front so cleanup does not depend on the
+# settings daemon's one-time D-Bus enable call.
+enable systemd-tmpfiles-clean.timer
+# Developer platform (docs/adr/0010-developer-platform.md)
+# Sets SSH_AUTH_SOCK, DOCKER_HOST and TESTCONTAINERS_* for the session (environment.d cannot expand XDG_RUNTIME_DIR)
+enable orbylis-session-env.service
+# SSH agent whose key passphrases live in the oo7 keyring
+enable gcr-ssh-agent.socket
+# Rootless podman API socket (DOCKER_HOST / Testcontainers are exported by orbylis-session-env.service)
+enable podman.socket
+# Trust the machine's local development CA in this user's NSS database, once
+enable orbylis-mkcert-user.service
+# Family requests and notifications (orbylis-family)
+enable orbylis-family-agent.service
+# Answers the person's paired computers (orbylis-pairing)
+enable orbylis-pairing-agent.service
+# The person's side of services that Flatpaks ship
+enable orbylis-app-services-agent.service
+# Watches the recently used lists from the start of a session (orbylis-activity)
+enable orbylis-activityd.service
+# Listens to what is playing while a music lighting effect is on (orbylis-lighting)
+enable orbylis-lighting-audio.service
+
+# Shares audio with your own devices on the tailnet, only when the user turns it on (orbylis-audio-network)
+enable org.orbylis.audionetwork.service
+# Gives this account's coding agents the current Orbylis skills (orbylis-agent)
+enable orbylis-agent-skills.service

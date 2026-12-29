@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep free space on the OS volume for updates by sizing systemd-homed home images
+Documentation=file:///usr/libexec/orbylis-home-space
+ConditionPathExists=/run/ostree-booted
+After=systemd-homed.service
+Wants=systemd-homed.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/orbylis-home-space
+Nice=10
+IOSchedulingClass=idle

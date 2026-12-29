@@ -1,9 +1,9 @@
 #!/bin/bash
-# Mock-based test for rootfs/usr/libexec/oculus-update-notifier.
+# Mock-based test for rootfs/usr/libexec/orbylis-update-notifier.
 # Shims `bootc` and `notify-send` on PATH and checks the three states plus notify-once-per-digest.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-script="$here/../rootfs/usr/libexec/oculus-update-notifier"
+script="$here/../rootfs/usr/libexec/orbylis-update-notifier"
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/bin"
 
@@ -22,7 +22,7 @@ echo "reboot" >> "$MOCK_NOTIFY_LOG"
 EOF
 chmod +x "$work"/bin/*
 
-export OCULUS_BOOTC_STATUS="$work/status.json" OCULUS_UPGRADE_BLOCKED="$work/blocked"
+export ORBYLIS_BOOTC_STATUS="$work/status.json" ORBYLIS_UPGRADE_BLOCKED="$work/blocked"
 export PATH="$work/bin:$PATH" XDG_STATE_HOME="$work/state" MOCK_NOTIFY_LOG="$work/log" MOCK_BOOTC_JSON="$work/status.json"
 : > "$work/log"
 fail() { echo "FAIL: $*" >&2; exit 1; }

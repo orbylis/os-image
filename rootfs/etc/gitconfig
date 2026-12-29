@@ -1,4 +1,4 @@
-# Oculus Desktop system-wide git defaults (helpers only: no identity, no branch naming policy).
+# Orbylis Desktop system-wide git defaults (helpers only: no identity, no branch naming policy).
 # Users override anything in ~/.gitconfig. See docs/adr/0010-developer-platform.md.
 [credential]
 	# Secret Service (oo7) instead of plain-text storage
@@ -7,7 +7,7 @@
 	credentialStore = secretservice
 # Azure Repos: Git Credential Manager signs in to each organization's own tenant and refreshes tokens silently. The empty
 # helper drops oo7 above for this host: GCM stores what it needs itself. It needs the organization from the URL's path.
-# A particular account for an organization: `oculus-dev azure <org> <account>`.
+# A particular account for an organization: `orbylis-dev azure <org> <account>`.
 [credential "https://dev.azure.com"]
 	helper =
 	helper = manager

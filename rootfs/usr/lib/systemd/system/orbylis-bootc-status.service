@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish bootc status for unprivileged readers
+ConditionPathExists=/run/ostree-booted
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/orbylis-bootc-status-snapshot

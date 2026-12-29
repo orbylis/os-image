@@ -5,7 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  # pantheon-repo was rebuilt (oculus-desktop/packages)
+  # pantheon-repo was rebuilt (orbylis/packages)
   repository_dispatch:
     types: [pantheon-repo-updated]
   schedule:
@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/oculus-desktop/os-image
+  IMAGE: ghcr.io/orbylis/os-image
 
 jobs:
   build:
@@ -54,7 +54,7 @@ jobs:
           echo "channel=$([ "$publish" = true ] && echo latest || echo dev)" >> "$GITHUB_OUTPUT"
 
       # Fail fast, before the long image build: the default apps downloaded on first boot
-      # must be exactly the `default: true` apps of the Oculus remote (oculus-desktop/flatpak-remote).
+      # must be exactly the `default: true` apps of the Orbylis remote (orbylis/flatpak-remote).
       - name: Check default apps and preinstall logic
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq flatpak python3-gi gir1.2-flatpak-1.0 ostree >/dev/null
@@ -110,7 +110,7 @@ jobs:
           done
 
       # Tier 1 (Fedora, RPM Fusion, NVIDIA userspace and modules) is a published image that is only
-      # rebuilt when its fingerprint changes, so an Oculus-only change builds just the Oculus layers on top.
+      # rebuilt when its fingerprint changes, so an Orbylis-only change builds just the Orbylis layers on top.
       - name: Tier 1 (Fedora and NVIDIA layers)
         id: tier
         env:
@@ -137,7 +137,7 @@ jobs:
                 --build-arg "NVIDIA_VERSION=${{ steps.select.outputs.nvidia_version }}"
                 --build-arg "NVIDIA_AKMODS=${{ steps.select.outputs.nvidia_akmods }}"
                 --build-arg "UBLUE_AKMODS=${{ steps.select.outputs.ublue_akmods }}"
-                --label "org.oculus.base.digest=${{ steps.select.outputs.base_digest }}")
+                --label "org.orbylis.base.digest=${{ steps.select.outputs.base_digest }}")
           [ -z "${{ steps.tier.outputs.tier }}" ] || args+=(--build-arg "FEDORA_TIER=${{ steps.tier.outputs.tier }}")
           podman build "${args[@]}" -t "$IMAGE:ci" .
 
@@ -148,8 +148,8 @@ jobs:
         run: |
           list="$(podman run --rm "$IMAGE:ci" rpm -qa --qf '%{NAME} %{EVR}\n' | sort | gzip -9n | base64 -w0)"
           # And what it has for apps' services, so that a system can check its apps before upgrading to this image
-          provides="$(podman run --rm "$IMAGE:ci" cat /usr/share/oculus-app-services/provides | gzip -9n | base64 -w0)"
-          printf 'FROM %s\nARG PACKAGES\nARG PROVIDES\nLABEL org.oculus.packages=$PACKAGES org.oculus.provides=$PROVIDES\n' "$IMAGE:ci" \
+          provides="$(podman run --rm "$IMAGE:ci" cat /usr/share/orbylis-app-services/provides | gzip -9n | base64 -w0)"
+          printf 'FROM %s\nARG PACKAGES\nARG PROVIDES\nLABEL org.orbylis.packages=$PACKAGES org.orbylis.provides=$PROVIDES\n' "$IMAGE:ci" \
             | podman build --timestamp 1 --build-arg "PACKAGES=$list" --build-arg "PROVIDES=$provides" -t "$IMAGE:ci" -f - "$(mktemp -d)"
 
       - name: bootc container lint
@@ -165,7 +165,7 @@ jobs:
           prev="$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:dev" 2>/dev/null || true)"
           podman tag "$IMAGE:ci" "$IMAGE:dev"
           push_retry --digestfile dev-digest "$IMAGE:dev"
-          if [ -n "$prev" ]; then python3 -I tools/layer-diff.py ghcr.io/oculus-desktop/os-image "$prev" "$(cat dev-digest)"
+          if [ -n "$prev" ]; then python3 -I tools/layer-diff.py ghcr.io/orbylis/os-image "$prev" "$(cat dev-digest)"
           else echo "no previous :dev image to compare with"; fi
 
       # cosign 2.x: containers (bootc, podman) read only its signature format, not the bundle format 3.x writes.
@@ -219,16 +219,16 @@ jobs:
       - name: Layer changes vs the previous image
         if: steps.ctx.outputs.publish == 'true' && steps.prev.outputs.digest != ''
         continue-on-error: true
-        run: python3 -I tools/layer-diff.py ghcr.io/oculus-desktop/os-image "${{ steps.prev.outputs.digest }}" "${{ steps.push.outputs.digest }}"
+        run: python3 -I tools/layer-diff.py ghcr.io/orbylis/os-image "${{ steps.prev.outputs.digest }}" "${{ steps.push.outputs.digest }}"
 
       - name: Create dispatch token
         if: steps.ctx.outputs.publish == 'true'
         id: app
         uses: actions/create-github-app-token@v1
         with:
-          app-id: ${{ secrets.OCULUS_APP_ID }}
-          private-key: ${{ secrets.OCULUS_APP_PRIVATE_KEY }}
-          owner: oculus-desktop
+          app-id: ${{ secrets.ORBYLIS_APP_ID }}
+          private-key: ${{ secrets.ORBYLIS_APP_PRIVATE_KEY }}
+          owner: orbylis
           repositories: installer
 
       - name: Dispatch os-image-release to installer
@@ -236,7 +236,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          gh api repos/oculus-desktop/installer/dispatches \
+          gh api repos/orbylis/installer/dispatches \
             -f event_type=os-image-release \
             -F "client_payload[image_tag]=${{ steps.push.outputs.date_tag }}" \
             -F "client_payload[image_digest]=${{ steps.push.outputs.digest }}" \

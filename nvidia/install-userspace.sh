@@ -10,8 +10,8 @@ kver="$(cd /usr/lib/modules && echo *)"
 
 kmod="$(find "$rpms/kmods" -maxdepth 1 -name 'kmod-nvidia-*.rpm')"
 nv="$(rpm -qp --qf '%{VERSION}\n' "$kmod")"
-# The userspace stack: what nvidia-install.sh of ublue installs, minus what Oculus does not use. nvidia-settings is
-# left out on purpose (the Displays panel and switcheroo-control cover what Oculus needs), and so are the i686
+# The userspace stack: what nvidia-install.sh of ublue installs, minus what Orbylis does not use. nvidia-settings is
+# left out on purpose (the Displays panel and switcheroo-control cover what Orbylis needs), and so are the i686
 # libraries, the X.org driver, nvidia-xconfig, the XNVCtrl library and the framebuffer-capture library.
 pkgs=()
 for n in nvidia-driver nvidia-driver-libs nvidia-driver-common nvidia-driver-cuda nvidia-driver-cuda-libs \
@@ -22,15 +22,15 @@ for n in nvidia-driver nvidia-driver-libs nvidia-driver-common nvidia-driver-cud
     pkgs+=("$f")
 done
 # nvidia-kmod-common requires nvidia-driver-selinux (the SELinux policy for the driver), which Universal Blue's image
-# does not carry. We build it ourselves from negativo17's spec (packages: specs/oculus-nvidia-driver-selinux), so no
-# build depends on negativo17.org. The Containerfile has written the Oculus package repo (/etc/yum.repos.d/oculus-pantheon.repo,
+# does not carry. We build it ourselves from negativo17's spec (packages: specs/orbylis-nvidia-driver-selinux), so no
+# build depends on negativo17.org. The Containerfile has written the Orbylis package repo (/etc/yum.repos.d/orbylis-pantheon.repo,
 # signature checks on); only that package (it has its own version, not the driver version) and libcublas (loaded by
 # CTranslate2 when dictation first uses the GPU; Fedora has no CUDA libraries, ours is built from negativo17's spec) are
 # allowed from it here, and the repo file is removed again.
-repo=/etc/yum.repos.d/oculus-pantheon.repo
+repo=/etc/yum.repos.d/orbylis-pantheon.repo
 [ -f "$repo" ] || { echo "nvidia: $repo is missing (the Containerfile writes it)" >&2; exit 1; }
 echo 'includepkgs=nvidia-driver-selinux,libcublas' >> "$repo"
-trap 'rm -f /etc/yum.repos.d/oculus-pantheon.repo' EXIT
+trap 'rm -f /etc/yum.repos.d/orbylis-pantheon.repo' EXIT
 dnf -y install --setopt=install_weak_deps=False "$kmod" "${pkgs[@]}" nvidia-driver-selinux libva-nvidia-driver libcublas
 rm -f "$repo"; trap - EXIT
 dnf clean all
@@ -42,11 +42,11 @@ modinfo -k "$kver" -F signer nvidia | grep -qx 'ublue kernel' || { echo "nvidia:
 want_key="$(openssl x509 -inform der -in /nvidia/akmods-ublue.der -noout -serial | sed 's/^serial=//')"
 got_key="$(modinfo -k "$kver" -F sig_key nvidia | tr -d ':' | tr a-f A-F)"
 [ "$want_key" = "$got_key" ] || { echo "nvidia: module signing key $got_key is not /nvidia/akmods-ublue.der ($want_key)" >&2; exit 1; }
-mkdir -p /usr/share/oculus
-# Public half of Universal Blue's module-signing key, for MOK enrollment (see /usr/libexec/oculus-nvidia-mok).
-install -Dm644 /nvidia/akmods-ublue.der /usr/share/oculus/secureboot/akmods-ublue.der
-# The retired Oculus key: kept only so oculus-nvidia-mok can remove it from machines that enrolled it.
-install -Dm644 /nvidia/oculus-module-signing.der /usr/share/oculus/secureboot/legacy/oculus-module-signing.der
-echo "$nv" > /usr/share/oculus/nvidia-version
+mkdir -p /usr/share/orbylis
+# Public half of Universal Blue's module-signing key, for MOK enrollment (see /usr/libexec/orbylis-nvidia-mok).
+install -Dm644 /nvidia/akmods-ublue.der /usr/share/orbylis/secureboot/akmods-ublue.der
+# The retired Orbylis key: kept only so orbylis-nvidia-mok can remove it from machines that enrolled it.
+install -Dm644 /nvidia/orbylis-module-signing.der /usr/share/orbylis/secureboot/legacy/orbylis-module-signing.der
+echo "$nv" > /usr/share/orbylis/nvidia-version
 printf '{"nvidia":"%s","kernel":"%s","modules_signed":true,"signer":"ublue kernel","source":"ublue-os/akmods-nvidia-open"}\n' \
-    "$nv" "$kver" > /usr/share/oculus/versions.json
+    "$nv" "$kver" > /usr/share/orbylis/versions.json

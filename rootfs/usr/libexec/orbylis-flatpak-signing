@@ -1,0 +1,13 @@
+#!/bin/bash
+# Make the Orbylis Apps remote check signatures. /etc/flatpak/remotes.d/orbylis.flatpakrepo does that for a new
+# installation, but a remote that already exists keeps its old, unchecked settings. Safe to run at every boot, which
+# also brings a new key to existing installs.
+set -euo pipefail
+flatpak=${FLATPAK:-flatpak}
+key=${ORBYLIS_APPS_KEY:-/usr/share/orbylis/orbylis-apps.gpg}
+url=oci+https://flatpak.orbylis.org
+
+# Only the remote we configured: someone who points "orbylis" elsewhere keeps their settings
+"$flatpak" remotes --system --columns=name,url | awk -v url="$url" '$1 == "orbylis" && $2 == url { found = 1 } END { exit !found }' || exit 0
+exec "$flatpak" remote-modify --system --gpg-verify --gpg-import="$key" \
+    --signature-lookaside=https://flatpak.orbylis.org/sigs orbylis

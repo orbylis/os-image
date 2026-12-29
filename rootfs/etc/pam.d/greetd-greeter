@@ -1,5 +1,5 @@
 #%PAM-1.0
-# Oculus Desktop: PAM service for the greeter's own (unauthenticated) session, run as the
+# Orbylis Desktop: PAM service for the greeter's own (unauthenticated) session, run as the
 # `greetd` user. greetd itself puts XDG_SESSION_CLASS=greeter, XDG_SEAT=seat0 and XDG_VTNR
 # into the PAM environment before pam_open_session, so pam_systemd registers a
 # class=greeter logind session without extra configuration here.

@@ -1,16 +1,16 @@
 # CI: stable layers
 
-Goal: an Oculus-only change should neither rebuild nor re-ship Fedora bytes. Measured on identical Fedora inputs: 3 of 141 layers, 0.13 GB of 4.16 GB, a ~4 minute build (it was 81% of layers, 3.6 GB, ~13 minutes).
+Goal: an Orbylis-only change should neither rebuild nor re-ship Fedora bytes. Measured on identical Fedora inputs: 3 of 141 layers, 0.13 GB of 4.16 GB, a ~4 minute build (it was 81% of layers, 3.6 GB, ~13 minutes).
 
 ## Tiers
 
-- **Tier 1, `ghcr.io/oculus-desktop/os-image-base`** (`ensure-tier.sh`): the `fedora-tier` stage of the `Containerfile`. Published per channel (`latest`, `dev`, plus `<date>-<channel>`). Its intent fingerprint (label `org.oculus.tier1.intent`) covers the fedora-bootc digest, the tier-1 section of the `Containerfile`, the Fedora packages the Oculus RPMs pull in (the list the `closure-probe` stage produces, built on every run; adding an Oculus package rebuilds tier 1 only if it needs something new from Fedora), the kernel, the NVIDIA driver, the digest of the Universal Blue akmods image and the nvidia scripts. When the fingerprint is unchanged the published image is asked what Fedora would change (`dnf upgrade --assumeno`): "Nothing to do" reuses it, a transaction rebuilds it, anything else fails the job rather than guessing.
-- **Final image**: `FROM` tier 1, installs the `oculus-*` RPMs and copies `rootfs/`. Built with `--timestamp 1` and `dracut --reproducible`, so unchanged inputs give byte-identical layers.
+- **Tier 1, `ghcr.io/orbylis/os-image-base`** (`ensure-tier.sh`): the `fedora-tier` stage of the `Containerfile`. Published per channel (`latest`, `dev`, plus `<date>-<channel>`). Its intent fingerprint (label `org.orbylis.tier1.intent`) covers the fedora-bootc digest, the tier-1 section of the `Containerfile`, the Fedora packages the Orbylis RPMs pull in (the list the `closure-probe` stage produces, built on every run; adding an Orbylis package rebuilds tier 1 only if it needs something new from Fedora), the kernel, the NVIDIA driver, the digest of the Universal Blue akmods image and the nvidia scripts. When the fingerprint is unchanged the published image is asked what Fedora would change (`dnf upgrade --assumeno`): "Nothing to do" reuses it, a transaction rebuilds it, anything else fails the job rather than guessing.
+- **Final image**: `FROM` tier 1, installs the `orbylis-*` RPMs and copies `rootfs/`. Built with `--timestamp 1` and `dracut --reproducible`, so unchanged inputs give byte-identical layers.
 - **NVIDIA kmod**: not built here any more; `nvidia/ci-select.sh` pins Universal Blue's `akmods-nvidia-open` image by digest.
 
 ## Rechunking
 
-Tier 1 is rechunked (`rechunk.sh`, `rpm-ostree compose build-chunked-oci`) only when it rebuilds, following the previous tier as the layer plan: a Fedora update then re-ships only the packages that changed, not whole `dnf` layers. The final image is deliberately not rechunked: that would put the initramfs and `rootfs/` into one layer that any Oculus change rewrites (measured: 23% instead of 3%).
+Tier 1 is rechunked (`rechunk.sh`, `rpm-ostree compose build-chunked-oci`) only when it rebuilds, following the previous tier as the layer plan: a Fedora update then re-ships only the packages that changed, not whole `dnf` layers. The final image is deliberately not rechunked: that would put the initramfs and `rootfs/` into one layer that any Orbylis change rewrites (measured: 23% instead of 3%).
 
 ## Measuring and rollback
 
@@ -18,4 +18,4 @@ Tier 1 is rechunked (`rechunk.sh`, `rpm-ostree compose build-chunked-oci`) only 
 - `force_rebuild=true` rebuilds tier 1. To roll back, pin `FEDORA_TIER` to an earlier `os-image-base@sha256:...` or run with `force_rebuild`.
 - Prune old `os-image-base` date tags occasionally.
 
-The default Flatpak apps are not part of the image: `oculus-flatpak-preinstall` downloads them on first boot.
+The default Flatpak apps are not part of the image: `orbylis-flatpak-preinstall` downloads them on first boot.

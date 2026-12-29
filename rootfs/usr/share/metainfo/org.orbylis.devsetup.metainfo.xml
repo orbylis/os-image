@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.orbylis.devsetup</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Developer Setup</name>
+  <summary>Set up git, SSH keys and commit signing</summary>
+  <description>
+    <p>Set up git, SSH keys and commit signing, and check that the developer platform is working.</p>
+  </description>
+  <launchable type="desktop-id">org.orbylis.devsetup.desktop</launchable>
+  <developer id="org.orbylis">
+    <name>Orbylis Desktop</name>
+  </developer>
+  <url type="homepage">https://orbylis.org/</url>
+  <url type="bugtracker">https://github.com/orbylis/issues/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

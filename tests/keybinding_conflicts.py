@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Oculus Desktop: find keyboard accelerators that two shortcuts claim at once.
+# Orbylis Desktop: find keyboard accelerators that two shortcuts claim at once.
 #
 # Reads GSettings schema files (*.gschema.xml) and override files, applies the [schema:Pantheon] overrides, and
 # reports every accelerator bound by more than one key. Window manager, compositor, dock, panel and settings-daemon

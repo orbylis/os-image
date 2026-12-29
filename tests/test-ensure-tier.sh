@@ -1,6 +1,6 @@
 #!/bin/bash
-# ci/ensure-tier.sh rebuilds tier 1 when the Fedora packages the Oculus RPMs pull in change, not whenever the list of
-# Oculus RPMs does. podman and the rechunk are stand-ins.
+# ci/ensure-tier.sh rebuilds tier 1 when the Fedora packages the Orbylis RPMs pull in change, not whenever the list of
+# Orbylis RPMs does. podman and the rechunk are stand-ins.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -31,8 +31,8 @@ expect() { grep -q "$1" <<<"$2" || { echo "FAIL: expected '$1' in:"; echo "$2"; 
 printf 'one\ntwo\n' >"$tmp/closure"
 expect "rebuilding tier 1: no published tier 1" "$(run)"
 expect "tier 1 unchanged" "$(run)"
-sed -i 's/oculus-afterimage oculus-release/oculus-afterimage oculus-another oculus-release/' "$tmp/repo/Containerfile"
-grep -q oculus-another "$tmp/repo/Containerfile"
+sed -i 's/orbylis-afterimage orbylis-release/orbylis-afterimage orbylis-another orbylis-release/' "$tmp/repo/Containerfile"
+grep -q orbylis-another "$tmp/repo/Containerfile"
 expect "tier 1 unchanged" "$(run)"
 printf 'one\ntwo\nthree\n' >"$tmp/closure"
 expect "rebuilding tier 1: inputs changed" "$(run)"

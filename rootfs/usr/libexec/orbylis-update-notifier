@@ -1,0 +1,56 @@
+#!/bin/bash
+# Orbylis Desktop: notify once per staged OS image that a restart will finish the update.
+# Runs as a user service (orbylis-update-notifier.timer). Reads the bootc status snapshot (/run/orbylis/bootc-status.json).
+set -u
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/orbylis"
+state_file="$state_dir/last-notified-digest"
+
+# `bootc status` needs root; read the snapshot published by orbylis-bootc-status.service.
+status_file="${ORBYLIS_BOOTC_STATUS:-/run/orbylis/bootc-status.json}"
+# An update held back because of installed apps: say so once for each set of them
+blocked_file="${ORBYLIS_UPGRADE_BLOCKED:-/run/orbylis/upgrade-blocked}"
+blocked_state="$state_dir/last-notified-blocked"
+if [ -s "$blocked_file" ]; then
+    apps=$(cut -f1 "$blocked_file" | paste -sd ' ')
+    if [ "$(cat "$blocked_state" 2>/dev/null)" != "$apps" ]; then
+        mkdir -p "$state_dir"
+        printf '%s\n' "$apps" >"$blocked_state"
+        action=$(notify-send --app-name="Orbylis Desktop" --icon=software-update-available \
+            --urgency=normal --wait --action=default="Open Settings" \
+            "Update Waiting for Your Apps" \
+            "Some installed apps would stop working. Update or uninstall them to finish updating.")
+        [ "$action" = default ] && { org.orbylis.settings settings://system 2>/dev/null || org.orbylis.settings & }
+    fi
+else
+    rm -f "$blocked_state"
+fi
+
+status_json=$(cat "$status_file" 2>/dev/null) || exit 0
+digest=$(jq -r '.status.staged.image.imageDigest // empty' <<<"$status_json" 2>/dev/null) || exit 0
+
+# Nothing staged: nothing to tell the user.
+[ -n "$digest" ] || exit 0
+
+mkdir -p "$state_dir"
+[ "$(cat "$state_file" 2>/dev/null)" = "$digest" ] && exit 0
+# Record before notifying so a dismissed or crashed notification never repeats.
+printf '%s\n' "$digest" > "$state_file"
+
+reboot_now() {
+    gdbus call --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1 \
+        --method org.freedesktop.login1.Manager.Reboot true >/dev/null 2>&1 || systemctl reboot
+}
+
+action=$(notify-send --app-name="Orbylis Desktop" --icon=software-update-available \
+    --urgency=normal --wait \
+    --action=restart="Restart Now" --action=default="Open Settings" \
+    "Orbylis Desktop Update Ready" \
+    "Restart your computer to finish installing the latest system update.")
+
+case "$action" in
+    restart) reboot_now ;;
+    # TODO(verify): confirm the Settings URI scheme for the System page on a running session.
+    default) org.orbylis.settings settings://system 2>/dev/null || org.orbylis.settings & ;;
+esac
+exit 0

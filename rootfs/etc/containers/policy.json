@@ -25,12 +25,12 @@
                     "type": "insecureAcceptAnything"
                 }
             ],
-            "ghcr.io/oculus-desktop/os-image": [
+            "ghcr.io/orbylis/os-image": [
                 {
                     "type": "sigstoreSigned",
                     "keyPaths": [
-                        "/usr/share/oculus/keys/oculus-os.pub",
-                        "/usr/share/oculus/keys/oculus-os-backup.pub"
+                        "/usr/share/orbylis/keys/orbylis-os.pub",
+                        "/usr/share/orbylis/keys/orbylis-os-backup.pub"
                     ],
                     "signedIdentity": {
                         "type": "matchRepository"

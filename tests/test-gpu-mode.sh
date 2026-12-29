@@ -1,8 +1,8 @@
 #!/bin/bash
-# oculus-gpu-mode status must find which GPU the monitors are wired to, on a laptop and on a desktop, and must
+# orbylis-gpu-mode status must find which GPU the monitors are wired to, on a laptop and on a desktop, and must
 # refuse integrated-only / Hybrid when every monitor is on the NVIDIA card.
 set -eu
-script="$(dirname "$0")/../rootfs/usr/libexec/oculus-gpu-mode"
+script="$(dirname "$0")/../rootfs/usr/libexec/orbylis-gpu-mode"
 work="$(mktemp -d)"
 trap 'find "$work" -delete' EXIT
 
@@ -20,7 +20,7 @@ fixture() {
     echo "$d"
 }
 
-status() { OCULUS_DRM_DIR="$1" OCULUS_GPU_STATUS="$work/out.json" bash "$script" status; jq -r "$2" "$work/out.json"; }
+status() { ORBYLIS_DRM_DIR="$1" ORBYLIS_GPU_STATUS="$work/out.json" bash "$script" status; jq -r "$2" "$work/out.json"; }
 
 desktop="$(fixture desktop card0 DP-1 disconnected card1 DP-4 connected)"
 [ "$(status "$desktop" .panel_gpu)" = nvidia ]

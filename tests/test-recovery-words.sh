@@ -4,9 +4,9 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)/rootfs"
 python3 -I - "$root" <<'PY'
 import math, re, sys
-sys.path.insert(0, sys.argv[1] + "/usr/lib/oculus")
+sys.path.insert(0, sys.argv[1] + "/usr/lib/orbylis")
 import recovery_words
-path = sys.argv[1] + "/usr/share/oculus/wordlist/eff_large_wordlist.txt"
+path = sys.argv[1] + "/usr/share/orbylis/wordlist/eff_large_wordlist.txt"
 listed = set(recovery_words.words(path))
 keys = [recovery_words.generate(path) for _ in range(200)]
 assert len(set(keys)) == len(keys)

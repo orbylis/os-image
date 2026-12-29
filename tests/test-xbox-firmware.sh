@@ -1,5 +1,5 @@
 #!/bin/bash
-# oculus-xbox-firmware with a fake download: files that are not the expected ones are never installed.
+# orbylis-xbox-firmware with a fake download: files that are not the expected ones are never installed.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
@@ -9,7 +9,7 @@ printf '#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done
 printf '#!/bin/sh\necho not-the-firmware\n' > "$tmp/bin/bsdtar"
 chmod +x "$tmp/bin/"*
 fail() { echo "FAIL: $1" >&2; exit 1; }
-run() { PATH="$tmp/bin:$PATH" OCULUS_FIRMWARE_DIR="$tmp/fw" "$root/rootfs/usr/libexec/oculus-xbox-firmware" "$@" 2>/dev/null; }
+run() { PATH="$tmp/bin:$PATH" ORBYLIS_FIRMWARE_DIR="$tmp/fw" "$root/rootfs/usr/libexec/orbylis-xbox-firmware" "$@" 2>/dev/null; }
 
 if run download; then fail "installed files with the wrong checksum"; fi
 [ -z "$(ls -A "$tmp/fw")" ] || fail "left files behind: $(ls -A "$tmp/fw")"

@@ -1,0 +1,41 @@
+#!/bin/bash
+# Orbylis Desktop: publish bootc state for unprivileged readers (notifier, Settings, settings-daemon).
+# `bootc status` and `bootc upgrade --check` only work as root, so a root service writes world-readable
+# snapshots to /run/orbylis/. Run by orbylis-bootc-status.timer and after each background fetch.
+#   bootc-status.json  output of `bootc status --format=json`
+#   bootc-check.txt    output of `bootc upgrade --check` (refreshed at most every 30 min, unmetered networks only;
+#                      pass --force-check to refresh now)
+set -u
+dir=${ORBYLIS_RUN_DIR:-/run/orbylis}
+mkdir -p "$dir" && chmod 755 "$dir"
+
+tmp=""
+trap '[ -n "$tmp" ] && rm -f "$tmp"' EXIT
+
+publish() {  # publish <target> <tmpfile>
+    chmod 644 "$2" && mv -f "$2" "$1"
+}
+
+tmp=$(mktemp -p "$dir") || exit 1
+if bootc status --format=json > "$tmp" 2>/dev/null; then
+    publish "$dir/bootc-status.json" "$tmp"
+else
+    rm -f "$tmp"
+    exit 1
+fi
+
+stamp="$dir/bootc-check.stamp"
+if [ "${1:-}" = "--force-check" ] || [ ! -e "$stamp" ] || [ -n "$(find "$stamp" -mmin +30 2>/dev/null)" ]; then
+    if "${ORBYLIS_UNMETERED_CHECK:-/usr/libexec/orbylis-network-unmetered}"; then
+        tmp=$(mktemp -p "$dir") || exit 1
+        if bootc upgrade --check > "$tmp" 2>&1; then
+            publish "$dir/bootc-check.txt" "$tmp"
+            touch "$stamp"
+            # Which apps stand in the way, for Settings and the notifier to say
+            ORBYLIS_RUN_DIR="$dir" "${ORBYLIS_UPGRADE_CHECK:-/usr/libexec/orbylis-upgrade-check}" >/dev/null 2>&1 || true
+        else
+            rm -f "$tmp"
+        fi
+    fi
+fi
+exit 0

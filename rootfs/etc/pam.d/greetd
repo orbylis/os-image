@@ -1,27 +1,27 @@
 #%PAM-1.0
-# Oculus Desktop: PAM stack for user logins through greetd (the Pantheon greeter).
+# Orbylis Desktop: PAM stack for user logins through greetd (the Pantheon greeter).
 # Based on Fedora's /usr/lib/pam.d/greetd. system-auth/postlogin are authselect-generated
-# (profile custom/oculus, feature with-systemd-homed -> pam_systemd_home.so in every stack).
+# (profile custom/orbylis, feature with-systemd-homed -> pam_systemd_home.so in every stack).
 # pam_selinux is kept: greetd sets PAM_TTY=ttyN correctly.
-# PIN sign-in (see oculus-desktop/oculus-keyring): a PIN becomes the password here. Only for the local screens, never a
+# PIN sign-in (see orbylis/orbylis-keyring): a PIN becomes the password here. Only for the local screens, never a
 # service that remote sign-ins use.
--auth       [success=ignore ignore=ignore default=die] pam_oculus_pin.so
+-auth       [success=ignore ignore=ignore default=die] pam_orbylis_pin.so
 # Moves a LUKS home into a btrfs subvolume (ADR 0028). Before system-auth, so systemd-homed does not hold the home yet
-auth       [success=ignore ignore=ignore default=die] pam_oculus_home_migrate.so
+auth       [success=ignore ignore=ignore default=die] pam_orbylis_home_migrate.so
 auth       substack    system-auth
 # The Secret Service keyring (oo7). With a TPM it is encrypted with a key sealed to it, which oo7-daemon reads itself;
-# this hook moves a keyring over while the password is at hand (see oculus-desktop/oculus-keyring). Without a TPM,
+# this hook moves a keyring over while the password is at hand (see orbylis/orbylis-keyring). Without a TPM,
 # pam_oo7 unlocks the keyring with the login password.
-auth       optional    pam_exec.so expose_authtok /usr/libexec/oculus-keyring-pam-auth
+auth       optional    pam_exec.so expose_authtok /usr/libexec/orbylis-keyring-pam-auth
 -auth       optional    pam_oo7.so
 auth       include     postlogin
 
 account    required    pam_sepermit.so
 account    required    pam_nologin.so
-# A parent's remote administrator account (oculus-family) signs in over SSH or Remote Desktop only
-account    requisite   pam_succeed_if.so quiet user notingroup oculus-remote-admin
-# Screen Time (oculus-family): refused once today's time is up or outside the allowed hours
-account    required    pam_oculus_family.so
+# A parent's remote administrator account (orbylis-family) signs in over SSH or Remote Desktop only
+account    requisite   pam_succeed_if.so quiet user notingroup orbylis-remote-admin
+# Screen Time (orbylis-family): refused once today's time is up or outside the allowed hours
+account    required    pam_orbylis_family.so
 account    include     system-auth
 
 password   include     system-auth
@@ -35,11 +35,11 @@ session    required    pam_namespace.so
 # to run a compositor in them (initial_session of the first-boot setup). Must run before pam_systemd (system-auth).
 session    required    pam_env.so conffile=/etc/greetd/pam_env.conf readenv=0
 session    include     system-auth
-# A password typed above now counts for this session: apps' vaults open without asking (oculus-keyring). After
+# A password typed above now counts for this session: apps' vaults open without asking (orbylis-keyring). After
 # pam_systemd, which names the session. The helper itself, as below: the wrapper may not run in the person's context.
-session    optional    pam_exec.so quiet quiet_log /usr/libexec/oculus-keyring session
+session    optional    pam_exec.so quiet quiet_log /usr/libexec/orbylis-keyring session
 # Skip pam_oo7 (the next line only) when the keyring uses the TPM key: oo7-daemon would prefer the password
-session    [success=1 default=ignore] pam_exec.so quiet quiet_log /usr/libexec/oculus-keyring skip-pam-oo7
+session    [success=1 default=ignore] pam_exec.so quiet quiet_log /usr/libexec/orbylis-keyring skip-pam-oo7
 -session    optional    pam_oo7.so auto_start
 -session    optional    pam_lastlog2.so silent
 session    include     postlogin

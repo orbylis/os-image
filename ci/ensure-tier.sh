@@ -2,9 +2,9 @@
 # CI: make sure tier 1 (the Fedora/RPM Fusion/NVIDIA part of the image, stage fedora-tier of the Containerfile) is
 # published and current, rebuilding it only when something it depends on changed.
 #
-# Fingerprint (label org.oculus.tier1.intent on the published image), what we ask for:
-#   fedora-bootc digest, the tier-1 section of the Containerfile, the Fedora packages the Oculus RPMs pull in (the
-#   closure-probe stage's list, built here: a new Oculus package matters only if it needs something new from Fedora),
+# Fingerprint (label org.orbylis.tier1.intent on the published image), what we ask for:
+#   fedora-bootc digest, the tier-1 section of the Containerfile, the Fedora packages the Orbylis RPMs pull in (the
+#   closure-probe stage's list, built here: a new Orbylis package matters only if it needs something new from Fedora),
 #   nvidia/*.sh it uses, kernel, NVIDIA driver and the Universal Blue akmods image digests. Names alone never notice a new Fedora version, so when the intent is unchanged the
 #   published image is also asked what Fedora would change (dnf upgrade --assumeno): any pending transaction rebuilds.
 #
@@ -36,13 +36,13 @@ closure="$(podman run --rm "$repo:probe" cat /closure.txt)"
 intent="$( { printf '%s\n' "$section" "$closure" "$BASE_DIGEST" "$KERNEL_VERSION" "$NVIDIA_VERSION" "${NVIDIA_AKMODS:?}" "${UBLUE_AKMODS:?}"
              cat "$root/drivers/install.sh"
              cat "$root/nvidia/pin-kernel.sh" "$root/nvidia/sync-kernel-pkgs.sh" "$root/nvidia/install-userspace.sh" "$root/nvidia/lib.sh" \
-                "$root/nvidia/akmods-ublue.der" "$root/nvidia/oculus-module-signing.der"; } | fp)"
+                "$root/nvidia/akmods-ublue.der" "$root/nvidia/orbylis-module-signing.der"; } | fp)"
 echo "tier 1 intent fingerprint: $intent" >&2
 
 rebuild=1; reason="no published tier 1"
 if [ "${FORCE:-}" = 1 ]; then reason="forced"
 elif podman pull -q "$repo:$channel" >/dev/null 2>&1; then
-    pub="$(label "$repo:$channel" org.oculus.tier1.intent)"
+    pub="$(label "$repo:$channel" org.orbylis.tier1.intent)"
     if [ "$pub" != "$intent" ]; then reason="inputs changed ($pub -> $intent)"
     else
         # Same inputs: has Fedora (or a third-party repo enabled in the image) published newer packages? (The kernel is pinned.)
@@ -60,11 +60,11 @@ fi
 
 echo "rebuilding tier 1: $reason" >&2
 args=(--pull=always --target fedora-tier "${build_args[@]}"
-      --label "org.oculus.tier1.intent=$intent" --label "org.oculus.base.digest=$BASE_DIGEST")
+      --label "org.orbylis.tier1.intent=$intent" --label "org.orbylis.base.digest=$BASE_DIGEST")
 podman build "${args[@]}" -t "$repo:ci" "$root" >&2
 # Regroup by package and publish, following the published tier: a Fedora update then re-ships only the packages that
-# changed, not whole dnf layers. Only done here, on the days tier 1 rebuilds; Oculus-only builds never pay for it. (Rechunking
-# the final image too would lump the seed, initramfs and rootfs/ into one layer that any Oculus change rewrites.)
+# changed, not whole dnf layers. Only done here, on the days tier 1 rebuilds; Orbylis-only builds never pay for it. (Rechunking
+# the final image too would lump the seed, initramfs and rootfs/ into one layer that any Orbylis change rewrites.)
 # ci/rechunk.sh pushes the tool's own OCI output: going through podman storage would drop the layer annotations.
 ci/rechunk.sh "$repo:ci" "$repo:$channel" "$root/tier-digest" "$repo:$channel" "$repo:$(date -u +%Y%m%d)-$channel" >&2
 emit tier "$repo@$(cat "$root/tier-digest")"; emit tier_rebuilt true

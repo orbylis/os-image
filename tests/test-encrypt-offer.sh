@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-OFFER="$root/rootfs/usr/libexec/oculus-encrypt-offer" LIB="$root/rootfs/usr/lib/oculus" WORK="$work" python3 -B - <<'PY'
+OFFER="$root/rootfs/usr/libexec/orbylis-encrypt-offer" LIB="$root/rootfs/usr/lib/orbylis" WORK="$work" python3 -B - <<'PY'
 import importlib.machinery, importlib.util, os, sys, types
 
 sys.path.insert(0, os.environ["LIB"])
@@ -25,7 +25,7 @@ offer.homed_record = lambda user: {"realName": "Kit", "memberOf": ["wheel"] if u
 offer.SHADOW = work + "/shadow"
 offer.RUN = work
 # The word list is in the image, not on the machine that runs the tests
-wordlist = os.path.join(os.environ["LIB"], "../../share/oculus/wordlist/eff_large_wordlist.txt")
+wordlist = os.path.join(os.environ["LIB"], "../../share/orbylis/wordlist/eff_large_wordlist.txt")
 generate = offer.recovery_words.generate
 offer.recovery_words.generate = lambda: generate(wordlist)
 offer.WRONG_PASSWORD_DELAY = 0

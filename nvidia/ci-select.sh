@@ -57,8 +57,8 @@ newest="$(podman run --rm "$base" bash -c \
 [ -n "$newest" ] || newest="$kernel"
 
 published="$(skopeo inspect --no-tags "docker://$image:latest" 2>/dev/null || true)"
-pub_kernel="$(jq -r '.Labels["org.oculus.kernel.version"] // empty' <<<"$published" 2>/dev/null || true)"
-pub_nvidia="$(jq -r '.Labels["org.oculus.nvidia.version"] // empty' <<<"$published" 2>/dev/null || true)"
+pub_kernel="$(jq -r '.Labels["org.orbylis.kernel.version"] // empty' <<<"$published" 2>/dev/null || true)"
+pub_nvidia="$(jq -r '.Labels["org.orbylis.nvidia.version"] // empty' <<<"$published" 2>/dev/null || true)"
 
 held=false; [ "$kernel" = "$newest" ] || held=true
 # The nightly run always rebuilds (it also picks up Fedora updates that arrived since the last image); the outputs

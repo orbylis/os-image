@@ -1,0 +1,15 @@
+[Unit]
+Description=Local PostgreSQL (orbylis-dev)
+
+[Container]
+Image=docker.io/library/postgres:17
+ContainerName=orbylis-postgres
+Environment=POSTGRES_PASSWORD=postgres
+PublishPort=127.0.0.1:5432:5432
+Volume=orbylis-postgres-data:/var/lib/postgresql/data
+
+[Service]
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
