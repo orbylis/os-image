@@ -5,9 +5,12 @@
 set -euo pipefail
 flatpak=${FLATPAK:-flatpak}
 key=${ORBYLIS_APPS_KEY:-/usr/share/orbylis/orbylis-apps.gpg}
-url=oci+https://flatpak.orbylis.org
+# One remote per OS version, so an upgrade to a new version moves the remote with it
+version=$(. "${OS_RELEASE:-/etc/os-release}" && echo "$VERSION_ID")
+site=https://flatpak.orbylis.org
 
 # Only the remote we configured: someone who points "orbylis" elsewhere keeps their settings
-"$flatpak" remotes --system --columns=name,url | awk -v url="$url" '$1 == "orbylis" && $2 == url { found = 1 } END { exit !found }' || exit 0
-exec "$flatpak" remote-modify --system --gpg-verify --gpg-import="$key" \
-    --signature-lookaside=https://flatpak.orbylis.org/sigs orbylis
+url=$("$flatpak" remotes --system --columns=name,url | awk '$1 == "orbylis" { print $2 }')
+[[ $url =~ ^oci\+https://flatpak\.orbylis\.org(/[0-9]+\.[0-9]+)?/?$ ]] || exit 0
+exec "$flatpak" remote-modify --system --url="oci+$site/$version" --gpg-verify --gpg-import="$key" \
+    --signature-lookaside="$site/$version/sigs" orbylis
