@@ -62,7 +62,7 @@ systemd-homed writes `~/.identity` with the wrong owner when it updates a signed
 `systemd-coredump` keeps what crashed (`coredumpctl list`). Everything compiled in the image comes from a package (the build fails otherwise, `ci/check-compiled-packaged.sh`), and the symbols of what Orbylis builds are published per build-id by CI. `orbylis-debuginfod` serves them to debuggers on this computer, next to Fedora's debuginfod. `orbylis-coredump-debug [PID]` opens a crash in gdb, from the toolbox when the system has none; `flatpak-coredumpctl` does the same inside a Flatpak app's sandbox.
 
 ## Pantheon packages
-Fedora does not ship Pantheon. The RPMs are built from our `orbylis-*` forks in [`packages`](https://github.com/orbylis/packages) and published to GHCR as `ghcr.io/orbylis/pantheon-repo`. The `Containerfile` bind-mounts that image during the build. To test locally with your own repo image: `podman build --build-arg PANTHEON_REPO_IMAGE=localhost/pantheon-repo -t localhost/orbylis-os:dev .` (add `--isolation=chroot` under rootless podman on WSL).
+Fedora does not ship Pantheon. The RPMs are built from our `orbylis-*` forks in [`packages`](https://github.com/orbylis/packages) and published to GHCR as `ghcr.io/orbylis/orbylis-repo`. The `Containerfile` bind-mounts that image during the build. To test locally with your own repo image: `podman build --build-arg ORBYLIS_REPO_IMAGE=localhost/orbylis-repo -t localhost/orbylis-os:dev .` (add `--isolation=chroot` under rootless podman on WSL).
 
 ## Locales
 
@@ -122,5 +122,5 @@ first user with systemd-homed and restarts greetd. The Live ISO is built from th
 [`installer`](https://github.com/orbylis/installer); `liveuser` and autologin exist only there.
 
 ## Release chain
-`packages` (`pantheon-repo-updated`) or a push to `main` or the nightly schedule rebuilds this image; after signing it
+`packages` (`orbylis-repo-updated`) or a push to `main` or the nightly schedule rebuilds this image; after signing it
 sends `os-image-release` to `installer`. See the release pipeline doc in `orbylis/docs`.

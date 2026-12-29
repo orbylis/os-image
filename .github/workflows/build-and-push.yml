@@ -5,9 +5,9 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  # pantheon-repo was rebuilt (orbylis/packages)
+  # orbylis-repo was rebuilt (orbylis/packages)
   repository_dispatch:
-    types: [pantheon-repo-updated]
+    types: [orbylis-repo-updated]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:

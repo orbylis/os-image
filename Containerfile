@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 # Orbylis Desktop: Pantheon on fedora-bootc.
 ARG FEDORA_VERSION=45
-ARG PANTHEON_REPO_IMAGE=ghcr.io/orbylis/pantheon-repo:latest
+ARG ORBYLIS_REPO_IMAGE=ghcr.io/orbylis/orbylis-repo:latest
 # 1: the RPMs and repodata must be signed with the packages key (ADR 0034). 0 only for a local test with an unsigned repo.
-ARG PANTHEON_REPO_GPGCHECK=1
+ARG ORBYLIS_REPO_GPGCHECK=1
 # NVIDIA_AKMODS: Universal Blue's prebuilt, ublue-signed NVIDIA kernel modules and matching userspace RPMs
 # (ghcr.io/ublue-os/akmods-nvidia-open). Easy Anti-Cheat accepts their signing key. The kernel and driver version
 # come from this image: the modules are built for exactly one stock Fedora kernel, and the image is pinned to it.
@@ -20,7 +20,7 @@ ARG NVIDIA_VERSION=
 # FEDORA_TIER: where tier 1 (Fedora, RPM Fusion, NVIDIA userspace and modules) comes from. The default builds it here
 # (stage fedora-tier); CI passes a published image so unchanged Fedora layers are reused (ci/ensure-tier.sh).
 ARG FEDORA_TIER=fedora-tier
-FROM ${PANTHEON_REPO_IMAGE} AS pantheon-repo
+FROM ${ORBYLIS_REPO_IMAGE} AS orbylis-repo
 
 # ---------------------------------------------------------------------------
 # 0. Universal Blue akmods (prebuilt NVIDIA kmod + userspace RPMs), then a base with exactly one, pinned kernel:
@@ -40,11 +40,11 @@ RUN --mount=type=bind,source=nvidia,target=/nvidia \
 # choices as in tier 1 (e.g. tuned-ppd, not power-profiles-daemon, for ppd-service). Tier 1 installs that list, so the final image's `dnf install orbylis-*` only has Orbylis RPMs left to
 # fetch (libghostty-* and git-credential-manager are Orbylis-built too, so they are filtered out like orbylis-*, and so are the Myna speech packages Fedora does not ship). Only the package NAMES leave this stage, so Orbylis RPM changes do not invalidate tier 1.
 FROM base AS closure-probe
-ARG PANTHEON_REPO_GPGCHECK
-RUN --mount=type=bind,from=pantheon-repo,source=/repo,target=/localrepo \
+ARG ORBYLIS_REPO_GPGCHECK
+RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
     --mount=type=bind,source=ci,target=/ci \
     --mount=type=bind,source=rootfs/usr/share/orbylis/keys,target=/orbylis-keys \
-    PANTHEON_REPO_GPGCHECK=${PANTHEON_REPO_GPGCHECK} /ci/write-pantheon-repo.sh \
+    ORBYLIS_REPO_GPGCHECK=${ORBYLIS_REPO_GPGCHECK} /ci/write-orbylis-repo.sh \
     && rpm -qa --qf '%{NAME}\n' | sort -u > /before.txt \
     && dnf -y install \
       tuned-ppd plymouth plymouth-plugin-two-step plymouth-scripts gnome-session gnome-settings-daemon \
@@ -78,7 +78,7 @@ RUN --mount=type=bind,from=pantheon-repo,source=/repo,target=/localrepo \
 # overlays and config OUT of this tier.
 # ---------------------------------------------------------------------------
 FROM base AS fedora-tier
-ARG PANTHEON_REPO_GPGCHECK
+ARG ORBYLIS_REPO_GPGCHECK
 LABEL org.opencontainers.image.source="https://github.com/orbylis/os-image"
 
 # The base image lags Fedora's updates, and `dnf install` only upgrades what it needs: upgrade the rest, or
@@ -191,10 +191,10 @@ RUN dnf -y install \
 # ---------------------------------------------------------------------------
 RUN --mount=type=bind,source=nvidia,target=/nvidia \
     --mount=type=bind,from=nvidia-out,source=/rpms,target=/nvidia-out \
-    --mount=type=bind,from=pantheon-repo,source=/repo,target=/localrepo \
+    --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
     --mount=type=bind,source=ci,target=/ci \
     --mount=type=bind,source=rootfs/usr/share/orbylis/keys,target=/orbylis-keys \
-    PANTHEON_REPO_GPGCHECK=${PANTHEON_REPO_GPGCHECK} /ci/write-pantheon-repo.sh \
+    ORBYLIS_REPO_GPGCHECK=${ORBYLIS_REPO_GPGCHECK} /ci/write-orbylis-repo.sh \
     && /nvidia/install-userspace.sh /nvidia-out
 
 # ---------------------------------------------------------------------------
@@ -218,7 +218,7 @@ RUN --mount=type=bind,source=nvidia,target=/nvidia /nvidia/sync-kernel-pkgs.sh
 # without it builds tier 1 here first.
 # ---------------------------------------------------------------------------
 FROM ${FEDORA_TIER}
-ARG PANTHEON_REPO_GPGCHECK
+ARG ORBYLIS_REPO_GPGCHECK
 
 ARG KERNEL_VERSION
 ARG NVIDIA_VERSION
@@ -233,12 +233,12 @@ LABEL org.opencontainers.image.title="Orbylis Desktop" \
 # ---------------------------------------------------------------------------
 # Fedora does not ship Pantheon. The RPMs are built in orbylis/packages and published
 # to GHCR as an OCI image holding a dnf repo; it is bind-mounted here, so no repo file stays in
-# the final image. Local test: --build-arg PANTHEON_REPO_IMAGE=localhost/pantheon-repo
+# the final image. Local test: --build-arg ORBYLIS_REPO_IMAGE=localhost/orbylis-repo
 # Their Fedora dependencies are already in tier 1, so this only installs Orbylis RPMs.
-RUN --mount=type=bind,from=pantheon-repo,source=/repo,target=/localrepo \
+RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
     --mount=type=bind,source=ci,target=/ci \
     --mount=type=bind,source=rootfs/usr/share/orbylis/keys,target=/orbylis-keys \
-    PANTHEON_REPO_GPGCHECK=${PANTHEON_REPO_GPGCHECK} /ci/write-pantheon-repo.sh \
+    ORBYLIS_REPO_GPGCHECK=${ORBYLIS_REPO_GPGCHECK} /ci/write-orbylis-repo.sh \
     && dnf -y install \
       orbylis-gala orbylis-wingpanel orbylis-dock orbylis-greeter orbylis-session-settings \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
