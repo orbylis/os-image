@@ -30,7 +30,7 @@ run() {
     -v /var/lib/containers:/var/lib/containers -v "$work/out:/out" \
     -v "$AUTHFILE:/auth.json:ro" -e REGISTRY_AUTH_FILE=/auth.json "$img" \
     rpm-ostree compose build-chunked-oci --bootc --format-version=2 --max-layers 128 \
-      --from "$img" --output oci:/out "$@"
+      --from "$img" --output oci:/out:rechunked "$@"
 }
 if [ -n "$prev" ] && sudo skopeo inspect --authfile "$AUTHFILE" --no-tags --raw "docker://$prev" >/dev/null 2>&1; then
   run --previous-build "docker://$prev"
