@@ -65,6 +65,8 @@ TOML
         sed '/^\[terminal\]/,/^vt = 1/d' /etc/greetd/config.toml
     } > "$OUT"
     chmod 0644 "$OUT"
+    # The login screen ends the boot splash itself. The upgrade screen cannot, and finds no display while it shows.
+    plymouth quit --retain-splash 2>/dev/null || true
 elif [ -e "$STAMP" ]; then
     install -m 0644 /etc/greetd/config.toml "$OUT"
 else

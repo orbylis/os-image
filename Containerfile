@@ -343,6 +343,7 @@ RUN mkdir -p /etc/dconf/profile \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-keyring.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-home.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-migrate.cil \
+    && semodule -n -i /usr/share/orbylis-upgrade/orbylis-upgrade.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-android.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-action.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-afterimage.cil \
