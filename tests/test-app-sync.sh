@@ -48,7 +48,7 @@ rootfs_preinstall="$here/../rootfs/usr/libexec/orbylis-flatpak-preinstall"
 
 # an update is staged that replaces File Roller, adds Two and has a newer One
 app com.example.One; app com.example.Two; app org.orbylis.archives
-printf 'com.example.One\ncom.example.Two\ncom.orbylis.archives\n' > "$image/preinstall.list"
+printf 'com.example.One\ncom.example.Two\norg.orbylis.archives\n' > "$image/preinstall.list"
 deployments sha256:one sha256:two
 before=$(commit com.example.One)
 "$script" prefetch || fail "prefetch"

@@ -535,7 +535,7 @@ RUN test -x /usr/libexec/orbylis-pairingd \
     && test "$(systemctl --global is-enabled orbylis-pairing-agent.service)" = enabled \
     && grep -q 'port="47633"' /usr/lib/firewalld/services/orbylis-pairing.xml \
     && grep -q 'port="3392"' /usr/lib/firewalld/services/orbylis-pairing.xml \
-    && test -e /usr/lib64/switchboard-3/network/libcom.orbylis.settings.pairing.so
+    && test -e /usr/lib64/switchboard-3/network/liborg.orbylis.settings.pairing.so
 
 # Fonts for everyone (orbylis-fontsd). /usr/local is part of the read-only image, so its fonts folder is where a mount
 # puts the one in /var, which fontconfig and every Flatpak then read. It must be a real folder: WebKitGTK's sandbox

@@ -54,7 +54,7 @@ for pair in gnome-online-accounts:orbylis-online-accounts; do
         failed=1
     elif [ "$(vercmp "$theirs" "${stands_for%%-*}")" = 1 ]; then
         echo "check-rebuilds: Fedora has $name $theirs, newer than the ${stands_for%%-*} that $fork is built from." >&2
-        echo "check-rebuilds: merge it into orbylis-desktop/$fork and release it." >&2
+        echo "check-rebuilds: merge it into orbylis/$fork and release it." >&2
         failed=1
     fi
 done
