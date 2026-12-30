@@ -76,6 +76,7 @@ jobs:
           tests/test-home-identity.sh
           tests/test-encrypt-offer.sh
           tests/test-nvidia-pm.sh
+          tests/test-wait-nvidia-gl.sh
 
       # NVIDIA driver and kernel come from Universal Blue's akmods image (their signed modules, which Easy Anti-Cheat
       # accepts). The kernel is held back while their modules (NVIDIA or hardware) trail Fedora's newest kernel.
@@ -200,6 +201,26 @@ jobs:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
         run: ci/sign-image.sh "$IMAGE@$DIGEST" "${{ secrets.GITHUB_TOKEN }}"
+
+      # No release tag until the Flatpak remote has the extension for this image's driver
+      - name: Token for the Flatpak remote
+        if: steps.ctx.outputs.publish == 'true'
+        id: flatpak-app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.ORBYLIS_APP_ID }}
+          private-key: ${{ secrets.ORBYLIS_APP_PRIVATE_KEY }}
+          owner: orbylis
+          repositories: flatpak-remote
+
+      - name: Wait for the Flatpak NVIDIA extension
+        if: steps.ctx.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ steps.flatpak-app.outputs.token }}
+          NVIDIA_VERSION: ${{ steps.select.outputs.nvidia_version }}
+        run: |
+          STREAM="$(podman run --rm --entrypoint cat "$IMAGE:ci" /usr/lib/os-release | sed -n 's/^VERSION_ID=//p' | tr -d '"')"
+          ci/wait-nvidia-gl.sh "$NVIDIA_VERSION" "$STREAM"
 
       - name: Move the release tags
         if: steps.ctx.outputs.publish == 'true'
