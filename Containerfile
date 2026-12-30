@@ -53,7 +53,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
       orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
-      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-granite7 orbylis-marble7 orbylis-models orbylis-agent orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
+      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
       orbylis-panel-datetime orbylis-panel-dictation orbylis-panel-keyboard orbylis-panel-network orbylis-panel-nightlight \
       orbylis-panel-notifications orbylis-panel-omarchy orbylis-panel-power orbylis-panel-sni orbylis-panel-sound \
       orbylis-settings-desktop orbylis-settings-display orbylis-settings-network orbylis-settings-sound \
@@ -244,7 +244,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
       orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
-      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-granite7 orbylis-marble7 orbylis-models orbylis-agent orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
+      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
       orbylis-panel-datetime orbylis-panel-dictation orbylis-panel-keyboard orbylis-panel-network orbylis-panel-nightlight \
       orbylis-panel-notifications orbylis-panel-omarchy orbylis-panel-power orbylis-panel-sni orbylis-panel-sound \
       orbylis-settings-desktop orbylis-settings-display orbylis-settings-network orbylis-settings-sound \
