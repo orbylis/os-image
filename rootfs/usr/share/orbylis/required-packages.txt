@@ -11,6 +11,9 @@ orbylis-files
 # Debug symbols for what Orbylis builds; moves existing homes to the encrypted layout (ADR 0028)
 orbylis-debuginfod
 orbylis-home-migrate
+# Moves a computer upgraded from Oculus Desktop, and finishes the move on its first start (docs ADR 0059)
+orbylis-migrate
+orbylis-upgrade
 orbylis-terminal
 orbylis-appcenter
 orbylis-sideload

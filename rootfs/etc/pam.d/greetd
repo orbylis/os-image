@@ -9,6 +9,8 @@
 # Moves a LUKS home into a btrfs subvolume (ADR 0028). Before system-auth, so systemd-homed does not hold the home yet
 auth       [success=ignore ignore=ignore default=die] pam_orbylis_home_migrate.so
 auth       substack    system-auth
+# Keeps the password for the account step below. After system-auth, so it is one that was accepted
+auth       optional    pam_orbylis_migrate.so
 # The Secret Service keyring (oo7). With a TPM it is encrypted with a key sealed to it, which oo7-daemon reads itself;
 # this hook moves a keyring over while the password is at hand (see orbylis/orbylis-keyring). Without a TPM,
 # pam_oo7 unlocks the keyring with the login password.
@@ -22,7 +24,10 @@ account    required    pam_nologin.so
 account    requisite   pam_succeed_if.so quiet user notingroup orbylis-remote-admin
 # Screen Time (orbylis-family): refused once today's time is up or outside the allowed hours
 account    required    pam_orbylis_family.so
-account    include     system-auth
+# A substack, so that a module in it that settles the account (pam_systemd_home) does not skip the line after
+account    substack    system-auth
+# Moves a person's settings and files over from Oculus Desktop, once, before their desktop starts (docs ADR 0059)
+account    optional    pam_orbylis_migrate.so
 
 password   include     system-auth
 

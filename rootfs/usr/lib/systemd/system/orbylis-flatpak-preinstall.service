@@ -1,6 +1,8 @@
 [Unit]
 Description=Download the default Orbylis apps from the Orbylis remote
 ConditionPathExists=/run/ostree-booted
+# An upgrade from Oculus Desktop installs its apps first (orbylis-upgrade-helper finish)
+ConditionPathExists=!/var/lib/orbylis-migrate/plan.json
 ConditionPathExists=/usr/share/orbylis/preinstall.list
 Wants=network-online.target
 After=network-online.target

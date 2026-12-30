@@ -11,6 +11,11 @@ enable systemd-homed.service
 # LUKS home folders to btrfs subvolumes, at the next sign-in (ADR 0028)
 enable orbylis-home-migrate.socket
 enable orbylis-home-migrate-recover.service
+# Computers upgraded from Oculus Desktop: system names on their first start, each person at their first sign-in, then
+# the apps that were replaced
+enable orbylis-migrate-system.service
+enable orbylis-migrate.socket
+enable orbylis-migrate-cleanup.service
 # Debug symbols for crashes of what Orbylis builds, fetched when a debugger asks
 enable orbylis-debuginfod.socket
 # The login screen offers to encrypt an unencrypted computer (ADR 0028)

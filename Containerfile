@@ -63,7 +63,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-bluetooth-daemon orbylis-appcenter orbylis-settings-screentime-limits orbylis-sideload \
       orbylis-settings-notifications orbylis-online-accounts orbylis-online-accounts-libs orbylis-settings-onlineaccounts orbylis-settings-printers orbylis-tailscale \
       orbylis-settings-sharing orbylis-settings-wacom orbylis-settings-gamepad orbylis-settings-vr orbylis-settings-disks orbylis-lighting orbylis-android orbylis-audio-network orbylis-settings-lighting orbylis-devices orbylis-devices-libs openrgb orbylis-monitor orbylis-contractor orbylis-activity orbylis-family orbylis-pairing orbylis-settings-pairing orbylis-app-services orbylis-fontsd \
-      orbylis-shortcut-overlay orbylis-feedback git-credential-manager orbylis-keyring orbylis-home-migrate orbylis-debuginfod orbylis-afterimage orbylis-release orbylis-backgrounds orbylis-plymouth-theme \
+      orbylis-shortcut-overlay orbylis-feedback git-credential-manager orbylis-keyring orbylis-home-migrate orbylis-migrate orbylis-upgrade orbylis-debuginfod orbylis-afterimage orbylis-release orbylis-backgrounds orbylis-plymouth-theme \
       myna myna-server myna-server-whisper myna-server-openvino llama-cpp llama-cpp-cuda \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
     ; rc=$?; rm -f /etc/yum.repos.d/orbylis-pantheon.repo; [ $rc -eq 0 ] || exit $rc \
@@ -254,7 +254,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-bluetooth-daemon orbylis-appcenter orbylis-settings-screentime-limits orbylis-sideload \
       orbylis-settings-notifications orbylis-online-accounts orbylis-online-accounts-libs orbylis-settings-onlineaccounts orbylis-settings-printers orbylis-tailscale \
       orbylis-settings-sharing orbylis-settings-wacom orbylis-settings-gamepad orbylis-settings-vr orbylis-settings-disks orbylis-lighting orbylis-android orbylis-audio-network orbylis-settings-lighting orbylis-devices orbylis-devices-libs openrgb orbylis-monitor orbylis-contractor orbylis-activity orbylis-family orbylis-pairing orbylis-settings-pairing orbylis-app-services orbylis-fontsd \
-      orbylis-shortcut-overlay orbylis-feedback git-credential-manager orbylis-keyring orbylis-home-migrate orbylis-debuginfod orbylis-afterimage orbylis-release orbylis-backgrounds orbylis-plymouth-theme \
+      orbylis-shortcut-overlay orbylis-feedback git-credential-manager orbylis-keyring orbylis-home-migrate orbylis-migrate orbylis-upgrade orbylis-debuginfod orbylis-afterimage orbylis-release orbylis-backgrounds orbylis-plymouth-theme \
       myna myna-server myna-server-whisper myna-server-openvino llama-cpp llama-cpp-cuda \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
     && dnf -y upgrade 'gvfs*' 'gnome-settings-daemon*' 'mutter*' gnome-remote-desktop 'malcontent*' 'accountsservice*' 'flatpak*' xdg-desktop-portal xdg-dbus-proxy 'glib2*' 'gstreamer1-plugins-base*' 'waydroid*' desktop-file-utils \
@@ -342,6 +342,7 @@ RUN mkdir -p /etc/dconf/profile \
     && chmod 600 /usr/lib/NetworkManager/system-connections/*.nmconnection \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-keyring.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-home.cil \
+    && semodule -n -i /usr/share/orbylis/selinux/orbylis-migrate.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-android.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-action.cil \
     && semodule -n -i /usr/share/orbylis/selinux/orbylis-afterimage.cil \

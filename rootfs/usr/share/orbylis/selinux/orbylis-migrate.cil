@@ -1,0 +1,3 @@
+; The move from Oculus Desktop (docs ADR 0059). The login screen's PAM stack (xdm_t) talks to orbylis-migrate, which
+; runs as an unconfined service, over /run/orbylis-migrate.sock: the socket takes a label xdm_t may write to.
+(filecon "/run/orbylis-migrate\.sock" socket (system_u object_r xdm_var_run_t ((s0) (s0))))

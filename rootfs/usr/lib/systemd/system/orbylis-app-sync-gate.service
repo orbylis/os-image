@@ -1,6 +1,8 @@
 [Unit]
 Description=Hold the login while apps are brought up to date
 ConditionPathExists=/run/ostree-booted
+# An upgrade from Oculus Desktop installs its apps first (orbylis-upgrade-helper finish)
+ConditionPathExists=!/var/lib/orbylis-migrate/plan.json
 Wants=orbylis-app-sync.service
 After=orbylis-app-sync.service
 Before=plymouth-quit.service plymouth-quit-wait.service greetd.service
