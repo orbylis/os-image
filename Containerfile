@@ -49,7 +49,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
     && dnf -y install \
       tuned-ppd plymouth plymouth-plugin-two-step plymouth-scripts gnome-session gnome-settings-daemon \
       xdg-user-dirs xdg-user-dirs-gtk nm-connection-editor \
-      orbylis-gala orbylis-wingpanel orbylis-dock orbylis-greeter orbylis-session-settings \
+      orbylis-gala orbylis-panel orbylis-dock orbylis-greeter orbylis-session-settings \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
       orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
@@ -240,7 +240,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
     --mount=type=bind,source=rootfs/usr/share/orbylis/keys,target=/orbylis-keys \
     ORBYLIS_REPO_GPGCHECK=${ORBYLIS_REPO_GPGCHECK} /ci/write-orbylis-repo.sh \
     && dnf -y install \
-      orbylis-gala orbylis-wingpanel orbylis-dock orbylis-greeter orbylis-session-settings \
+      orbylis-gala orbylis-panel orbylis-dock orbylis-greeter orbylis-session-settings \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
       orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
@@ -537,7 +537,7 @@ RUN test -x /usr/libexec/orbylis-pairingd \
     && test "$(systemctl --global is-enabled orbylis-pairing-agent.service)" = enabled \
     && grep -q 'port="47633"' /usr/lib/firewalld/services/orbylis-pairing.xml \
     && grep -q 'port="3392"' /usr/lib/firewalld/services/orbylis-pairing.xml \
-    && test -e /usr/lib64/switchboard-3/network/liborg.orbylis.settings.pairing.so
+    && test -e /usr/lib64/orbylissettings/network/liborg.orbylis.settings.pairing.so
 
 # Fonts for everyone (orbylis-fontsd). /usr/local is part of the read-only image, so its fonts folder is where a mount
 # puts the one in /var, which fontconfig and every Flatpak then read. It must be a real folder: WebKitGTK's sandbox

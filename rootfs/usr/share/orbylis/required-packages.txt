@@ -1,7 +1,7 @@
 # Packages that must be installed in every Orbylis image (checked at build time, see Containerfile section 6).
 # Add a line here whenever a new component becomes a default.
 orbylis-gala
-orbylis-wingpanel
+orbylis-panel
 orbylis-dock
 orbylis-session-settings
 orbylis-settings-daemon
