@@ -258,11 +258,12 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       myna myna-server myna-server-whisper myna-server-openvino llama-cpp llama-cpp-cuda \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
     && dnf -y upgrade 'gvfs*' 'gnome-settings-daemon*' 'mutter*' gnome-remote-desktop 'malcontent*' 'accountsservice*' 'flatpak*' xdg-desktop-portal xdg-dbus-proxy 'glib2*' 'gstreamer1-plugins-base*' 'waydroid*' desktop-file-utils \
-      'openvino*' 'libopenvino*' 'python3-openvino*' 'intel-npu-*' 'plymouth*' 'libportal*' \
+      'openvino*' 'libopenvino*' 'python3-openvino*' 'intel-npu-*' 'plymouth*' 'libportal*' 'libgit2-glib*' \
     && rpm -q orbylis-online-accounts orbylis-online-accounts-libs \
     && rpm -q --qf '%{RELEASE}' gnome-remote-desktop | grep -q '\.orbylis' \
     && rpm -q --qf '%{RELEASE}' malcontent-libs | grep -q '\.orbylis' \
     && rpm -q --qf '%{RELEASE}' libportal | grep -q '\.orbylis' \
+    && rpm -q --qf '%{RELEASE}' libgit2-glib | grep -q '\.orbylis' \
     && rpm -q --qf '%{RELEASE}' accountsservice | grep -q '\.orbylis' \
     && rpm -q --qf '%{RELEASE}' flatpak | grep -q '\.orbylis' \
     && rpm -q --qf '%{RELEASE}' xdg-dbus-proxy | grep -q '\.orbylis' \
@@ -286,6 +287,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
 # build fails if the repo does not have it yet. Waydroid comes in as a dependency of orbylis-android and must be our build too:
 # only ours applies parental controls to Android apps. The same goes for malcontent (only ours blocks a listed site's
 # subdomains) and flatpak (only ours puts the website filter into every sandbox).
+# libgit2-glib is Fedora's, rebuilt against libgit2 2.0 so Files and apps built on it read SHA-256 repositories.
 # accountsservice is ours too (packages/specs/orbylis-accountsservice): only ours lists systemd-homed users on a system with many
 # accounts and saves their screen time limits without hitting systemd-homed's rate limit. It follows Fedora's updates by itself.
 # xdg-desktop-portal is Fedora's with the experimental Credential portal (packages/specs/orbylis-xdg-desktop-portal), which
