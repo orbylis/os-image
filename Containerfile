@@ -53,7 +53,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
       orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
-      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
+      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-orby orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
       orbylis-panel-datetime orbylis-panel-dictation orbylis-panel-keyboard orbylis-panel-network orbylis-panel-nightlight \
       orbylis-panel-notifications orbylis-panel-omarchy orbylis-panel-power orbylis-panel-sni orbylis-panel-sound \
       orbylis-settings-desktop orbylis-settings-display orbylis-settings-network orbylis-settings-sound \
@@ -68,7 +68,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
     ; rc=$?; rm -f /etc/yum.repos.d/orbylis-pantheon.repo; [ $rc -eq 0 ] || exit $rc \
     && rpm -qa --qf '%{NAME}\n' | sort -u > /after.txt \
-    && comm -13 /before.txt /after.txt | grep -vE '^(orbylis-|libghostty-|git-credential-manager$|gpg-pubkey|myna|llama-cpp|stable-diffusion-cpp|acestep-cpp|cuda-cudart|libcublas|ctranslate2|python3-(ctranslate2|faster-whisper|av|openvino-genai)$|openvino-(genai|tokenizers))' > /closure.txt \
+    && comm -13 /before.txt /after.txt | grep -vE '^(orbylis-|libghostty-|git-credential-manager$|gpg-pubkey|myna|llama-cpp|stable-diffusion-cpp|acestep-cpp|cuda-cudart|libcublas|sherpa-onnx|ctranslate2|python3-(ctranslate2|faster-whisper|av|openvino-genai)$|openvino-(genai|tokenizers))' > /closure.txt \
     && test -s /closure.txt
 
 # ---------------------------------------------------------------------------
@@ -244,7 +244,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
       orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
-      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
+      orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-orby orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
       orbylis-panel-datetime orbylis-panel-dictation orbylis-panel-keyboard orbylis-panel-network orbylis-panel-nightlight \
       orbylis-panel-notifications orbylis-panel-omarchy orbylis-panel-power orbylis-panel-sni orbylis-panel-sound \
       orbylis-settings-desktop orbylis-settings-display orbylis-settings-network orbylis-settings-sound \
