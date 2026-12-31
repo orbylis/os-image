@@ -74,9 +74,7 @@ difftastic
 git-credential-oo7
 git-credential-manager
 gcr
-# Cloud CLIs (Fedora), and AWS's Session Manager plugin for AWS SSM tunnels (docs/adr/0017-tunnel-bridge.md)
-awscli2
-azure-cli
+# AWS's Session Manager plugin for AWS SSM tunnels (docs/adr/0017-tunnel-bridge.md). The aws and az CLIs come from mise.
 session-manager-plugin
 mkcert
 nss-tools

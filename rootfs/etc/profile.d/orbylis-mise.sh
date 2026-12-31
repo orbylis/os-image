@@ -38,6 +38,11 @@ _orbylis_mise_forward() {
         printf '%s: command not found\n' "$cmd" >&2
         return 127
     fi
+    # mise installs the Azure CLI from PyPI with uv, which it does not fetch by itself. A uv shim with no version set
+    # is on PATH but does not run.
+    if [ "$tool" = azure-cli ] && ! { command -v uv && uv --version; } >/dev/null 2>&1; then
+        mise use --global uv@latest >&2 || return
+    fi
     # With no version named anywhere, make it the default: otherwise the shim mise leaves behind fails next time
     if [ -z "$(mise current "$tool" 2>/dev/null)" ]; then
         mise use --global "$tool@latest" >&2 || return

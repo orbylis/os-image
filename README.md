@@ -76,7 +76,7 @@ add its `glibc-langpack-<lang>` there, or install `glibc-all-langpacks` to offer
 ## Developer platform
 See [ADR 0010](../docs/adr/0010-developer-platform.md). In short: git/gh/delta/difftastic and everyday CLI tools in tier 1; `mise`
 (COPR, newest at every build) in tier 2 with a `command_not_found` fallback listed in `rootfs/usr/share/orbylis/mise-tools.list`;
-`mup` (`MISE_MINIMUM_RELEASE_AGE=0 mise up`) updates every mise tool at once, while Software updates the global ones;
+the AWS and Azure CLIs (`aws`, `az`) come from that fallback rather than the image; `mup` (`MISE_MINIMUM_RELEASE_AGE=0 mise up`) updates every mise tool at once, while Software updates the global ones;
 `gcr-ssh-agent` + oo7 for SSH keys and commit signing; one machine-wide mkcert CA (`orbylis-mkcert-ca.service`) for
 `https://*.localhost`; user `podman.socket` with `DOCKER_HOST`/Testcontainers variables exported by `orbylis-session-env.service`;
 `orbylis-dev doctor` checks all of it. `orbylis-dev sdk` installs the app SDK and Flatpak Builder from Orbylis Apps. Test: `tests/test-dev-tooling.sh`.

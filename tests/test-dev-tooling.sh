@@ -8,9 +8,12 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # Packages named in the Containerfile
 for p in git git-lfs gh git-delta difftastic git-credential-oo7 git-credential-manager gcr mkcert nss-tools podman-docker podman-compose mise \
-         ripgrep fd-find bat eza fzf zoxide tmux direnv yq btop just fastfetch libfido2 pcsc-lite yubikey-manager android-tools awscli2 azure-cli; do
+         ripgrep fd-find bat eza fzf zoxide tmux direnv yq btop just fastfetch libfido2 pcsc-lite yubikey-manager android-tools; do
     grep -qE "(^|[[:space:]])$p([[:space:]\\]|$)" "$cf" || fail "$p is not installed by the Containerfile"
 done
+# The cloud CLIs are not in the image: mise installs them on first use
+! grep -qE '(^|[[:space:]])(awscli2|azure-cli)([[:space:]\\]|$)' "$cf" || fail "the cloud CLIs must come from mise, not the image"
+! grep -qxE 'awscli2|azure-cli' "$root/usr/share/orbylis/required-packages.txt" || fail "the cloud CLIs must not be required packages"
 grep -q 'jdxcode/mise' "$cf" || fail "mise COPR repo missing"
 grep -q 'rm -f /etc/yum.repos.d/copr-jdxcode-mise.repo' "$cf" || fail "mise repo file must not stay in the image"
 # session-manager-plugin is AWS's own RPM: pinned to a version and a checksum that is verified before it is installed
@@ -91,6 +94,8 @@ dups=$(grep -vE '^\s*(#|$)' "$list" | awk '{print $1}' | sort | uniq -d)
 [ -z "$dups" ] || fail "mise-tools.list duplicate commands: $dups"
 [ "$(grep -vcE '^\s*(#|$)' "$list")" -ge 30 ] || fail "mise-tools.list should list about 30 commands"
 grep -q '^dotnet dotnet$' "$list" || fail "dotnet must be forwarded to mise"
+grep -qx 'aws aws-cli' "$list" || fail "aws must be forwarded to mise"
+grep -qx 'az azure-cli' "$list" || fail "az must be forwarded to mise"
 
 # Coding agents: the shell offers to install them (orbylis-agent --offer) instead of installing on the spot
 agents="$root/usr/share/orbylis/agent-commands.list"
@@ -154,6 +159,18 @@ forward | grep -qx 'mise-use --global node@latest' || fail "an unpinned tool mus
 ! STUB_PINNED=1 forward | grep -q mise-use || fail "a pinned tool must not change the global config"
 out=$(PATH="$tmp:$PATH" bash --norc -i -c ". '$root/etc/profile.d/orbylis-mise.sh'; _orbylis_mise_tool_for() { awk -v c=\"\$1\" '\$1 !~ /^#/ && \$1 == c { print \$2; exit }' '$list'; }; definitely-not-a-command" 2>&1 | tail -1 || true)
 case "$out" in *"definitely-not-a-command"*"not found"*) ;; *) fail "unknown command should still be 'not found' (got: $out)" ;; esac
+
+# az: mise needs uv to install it, so uv is set up first, unless a working uv is already there
+az_run() { PATH="$tmp:/usr/bin:/bin" bash --norc -i -c ". '$root/etc/profile.d/orbylis-mise.sh'; _orbylis_mise_tool_for() { echo azure-cli; }; az --version" 2>&1; }
+if [ ! -x /usr/bin/az ] && [ ! -x /usr/bin/uv ]; then
+    out=$(az_run | grep '^mise-' | tr '\n' '|')
+    [ "$out" = "mise-use --global uv@latest|mise-use --global azure-cli@latest|mise-x azure-cli -- az --version|" ] || fail "az must set up uv first (got: $out)"
+    printf '#!/bin/sh\nexit 0\n' > "$tmp/uv"; chmod +x "$tmp/uv"
+    ! az_run | grep -q 'uv@latest' || fail "a working uv must be left alone"
+    rm -f "$tmp/uv"
+else
+    echo "skip az forwarding check (az or uv installed here)"
+fi
 
 # mup updates every mise tool without the delay mise gives new releases
 out=$(PATH="$tmp:$PATH" bash --norc -i -c ". '$root/etc/profile.d/orbylis-mise.sh'; alias mup" 2>&1 | tail -1)

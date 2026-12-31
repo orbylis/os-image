@@ -181,7 +181,7 @@ RUN dnf -y install \
       mkcert nss-tools podman-docker podman-compose \
       ripgrep fd-find bat eza fzf zoxide tmux direnv yq btop just fastfetch \
       libfido2 pcsc-lite pcsc-lite-ccid yubikey-manager android-tools \
-      awscli2 azure-cli elfutils \
+      elfutils \
     && dnf clean all
 
 # ---------------------------------------------------------------------------

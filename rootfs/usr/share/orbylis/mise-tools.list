@@ -37,3 +37,5 @@ iex elixir
 erl erlang
 zig zig
 terraform terraform
+aws aws-cli
+az azure-cli
