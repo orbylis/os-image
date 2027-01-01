@@ -463,14 +463,17 @@ RUN kver="$(cd /usr/lib/modules && echo *)" \
 RUN rpm -q iwlwifi-mvm-firmware realtek-firmware mt7xxx-firmware >/dev/null \
     && ls /usr/lib/firmware/iwlwifi-so-a0-gf-a0-*.ucode* /usr/lib/firmware/iwlwifi-so-a0-gf-a0.pnvm* >/dev/null
 
-# Signed updates: the policy refuses an unsigned OS image (ADR 0026). A missing key would refuse every image, so
+# Signed updates and models: the policy refuses an unsigned OS image (ADR 0026) or AI model. A missing key would refuse every image, so
 # fail the build instead.
 RUN test -s /usr/share/orbylis/keys/orbylis-os.pub && test -s /usr/share/orbylis/keys/orbylis-os-backup.pub \
     && grep -q 'BEGIN PUBLIC KEY' /usr/share/orbylis/keys/orbylis-os.pub \
     && grep -q 'BEGIN PUBLIC KEY' /usr/share/orbylis/keys/orbylis-os-backup.pub \
     && jq -e '.default[0].type == "reject" and .transports.docker["ghcr.io/orbylis/os-image"][0].type == "sigstoreSigned"' \
          /etc/containers/policy.json >/dev/null \
-    && grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/orbylis.yaml
+    && grep -q 'use-sigstore-attachments: true' /etc/containers/registries.d/orbylis.yaml \
+    && grep -q 'BEGIN PUBLIC KEY' /usr/share/orbylis/keys/orbylis-models.pub \
+    && jq -e '.transports.docker["ghcr.io/orbylis/models"][0].type == "sigstoreSigned"' /etc/containers/policy.json >/dev/null \
+    && grep -A1 'ghcr.io/orbylis/models:' /etc/containers/registries.d/orbylis.yaml | grep -q 'use-sigstore-attachments: true'
 
 # Developer platform: the tools and units the docs promise must exist (see docs/adr/0010-developer-platform.md).
 RUN mise --version >/dev/null \

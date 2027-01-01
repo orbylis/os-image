@@ -7,6 +7,12 @@
 
 The image build fails while either is missing.
 
+## AI model signing key
+
+- `orbylis-models.pub`: `policy.json` refuses a model from `ghcr.io/orbylis/models` that this key did not sign. It is a
+  copy of `keys/orbylis-models.pub` in `orbylis/orbylis-model-mirror`, whose CI secret `SIGNING_KEY` is the private half.
+  There is no backup key: to rotate, ship an image that trusts both keys before the mirror signs with the new one.
+
 ## Package signing key
 
 - `orbylis-packages.gpg`: the public key that signs every RPM and the repodata of `orbylis-repo` (the Orbylis Pantheon

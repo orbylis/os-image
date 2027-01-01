@@ -25,6 +25,15 @@
                     "type": "insecureAcceptAnything"
                 }
             ],
+            "ghcr.io/orbylis/models": [
+                {
+                    "type": "sigstoreSigned",
+                    "keyPath": "/usr/share/orbylis/keys/orbylis-models.pub",
+                    "signedIdentity": {
+                        "type": "matchRepository"
+                    }
+                }
+            ],
             "ghcr.io/orbylis/os-image": [
                 {
                     "type": "sigstoreSigned",
