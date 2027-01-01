@@ -1,13 +1,18 @@
 #!/bin/bash
 # The shipped signature policy against a throwaway registry: what an installed system accepts and refuses.
-# Needs podman and skopeo. Keys are made for the run; the shipped policy is used with the repository name and key
-# paths pointed at the test's.
+# Needs podman and jq. Keys are made for the run; the shipped policy is used with the repository name and key paths
+# pointed at the test's. skopeo runs from a container, not from the host: installed systems have a current one, which
+# reads "keyPaths"; Ubuntu 24.04's (1.13) does not, and cannot open podman's storage on GitHub's runners either.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 name="orbylis-policy-test-$$"
 trap 'podman rm -f "$name" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $1" >&2; exit 1; }
+skopeo() {
+    podman run --rm --network host --security-opt label=disable --user 0 -v "$tmp:$tmp" --entrypoint skopeo \
+        "${SKOPEO_IMAGE:-quay.io/skopeo/stable:latest}" "$@"
+}
 
 podman run -d --rm --name "$name" -p 127.0.0.1::5000 docker.io/library/registry:2 >/dev/null
 reg="localhost:$(podman port "$name" 5000/tcp | head -n1 | sed 's/.*://')"
@@ -40,10 +45,12 @@ push() {
     echo "$1" > "$tmp/ctx/content"
     printf 'FROM scratch\nCOPY content /\n' > "$tmp/ctx/Containerfile"
     podman build -q -t "localhost/$name-img" "$tmp/ctx" >/dev/null
+    rm -f "${tmp:?}/img.tar"
+    podman save -q --format oci-archive -o "$tmp/img.tar" "localhost/$name-img"
     local sign=()
     [ -z "${2:-}" ] || sign=(--sign-by-sigstore-private-key "$tmp/$2.private" --sign-passphrase-file "$tmp/pass")
     skopeo --registries.d "$tmp/push.d" copy -q --dest-tls-verify=false "${sign[@]}" \
-        "containers-storage:localhost/$name-img" "docker://$reg/$1"
+        "oci-archive:$tmp/img.tar" "docker://$reg/$1"
     podman rmi "localhost/$name-img" >/dev/null
 }
 # pull <repository:tag>: as an installed system would, under the policy
