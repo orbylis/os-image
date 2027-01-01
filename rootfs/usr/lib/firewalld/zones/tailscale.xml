@@ -10,6 +10,8 @@
   <service name="orbylis-family"/>
   <!-- Pairing between your own computers (orbylis-pairing), and its Open Desktop -->
   <service name="orbylis-pairing"/>
+  <!-- Remote Control (orbylis-porthole-host): nothing listens until it is turned on in Settings -->
+  <service name="orbylis-porthole"/>
   <!-- Audio between your own devices (orbylis-audio-network): nothing listens until it is turned on in Sound settings, and the
        sound system only accepts your own devices -->
   <service name="orbylis-audio-network"/>

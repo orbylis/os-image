@@ -62,7 +62,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-settings-security-privacy orbylis-settings-locale orbylis-settings-datetime \
       orbylis-bluetooth-daemon orbylis-appcenter orbylis-settings-screentime-limits orbylis-sideload \
       orbylis-settings-notifications orbylis-online-accounts orbylis-online-accounts-libs orbylis-settings-onlineaccounts orbylis-settings-printers orbylis-tailscale \
-      orbylis-settings-sharing orbylis-settings-wacom orbylis-settings-gamepad orbylis-settings-vr orbylis-settings-disks orbylis-lighting orbylis-android orbylis-audio-network orbylis-settings-lighting orbylis-devices orbylis-devices-libs openrgb orbylis-monitor orbylis-contractor orbylis-activity orbylis-family orbylis-pairing orbylis-settings-pairing orbylis-app-services orbylis-fontsd \
+      orbylis-settings-sharing orbylis-settings-wacom orbylis-settings-gamepad orbylis-settings-vr orbylis-settings-disks orbylis-lighting orbylis-android orbylis-audio-network orbylis-settings-lighting orbylis-devices orbylis-devices-libs openrgb orbylis-monitor orbylis-contractor orbylis-activity orbylis-family orbylis-pairing orbylis-porthole-host libnice-gstreamer1 libva-intel-media-driver orbylis-settings-pairing orbylis-app-services orbylis-fontsd \
       orbylis-shortcut-overlay orbylis-feedback git-credential-manager orbylis-keyring orbylis-home-migrate orbylis-migrate orbylis-upgrade orbylis-debuginfod orbylis-afterimage orbylis-release orbylis-backgrounds orbylis-plymouth-theme \
       myna myna-server myna-server-whisper myna-server-openvino llama-cpp llama-cpp-cuda \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
@@ -253,7 +253,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-settings-security-privacy orbylis-settings-locale orbylis-settings-datetime \
       orbylis-bluetooth-daemon orbylis-appcenter orbylis-settings-screentime-limits orbylis-sideload \
       orbylis-settings-notifications orbylis-online-accounts orbylis-online-accounts-libs orbylis-settings-onlineaccounts orbylis-settings-printers orbylis-tailscale \
-      orbylis-settings-sharing orbylis-settings-wacom orbylis-settings-gamepad orbylis-settings-vr orbylis-settings-disks orbylis-lighting orbylis-android orbylis-audio-network orbylis-settings-lighting orbylis-devices orbylis-devices-libs openrgb orbylis-monitor orbylis-contractor orbylis-activity orbylis-family orbylis-pairing orbylis-settings-pairing orbylis-app-services orbylis-fontsd \
+      orbylis-settings-sharing orbylis-settings-wacom orbylis-settings-gamepad orbylis-settings-vr orbylis-settings-disks orbylis-lighting orbylis-android orbylis-audio-network orbylis-settings-lighting orbylis-devices orbylis-devices-libs openrgb orbylis-monitor orbylis-contractor orbylis-activity orbylis-family orbylis-pairing orbylis-porthole-host libnice-gstreamer1 libva-intel-media-driver orbylis-settings-pairing orbylis-app-services orbylis-fontsd \
       orbylis-shortcut-overlay orbylis-feedback git-credential-manager orbylis-keyring orbylis-home-migrate orbylis-migrate orbylis-upgrade orbylis-debuginfod orbylis-afterimage orbylis-release orbylis-backgrounds orbylis-plymouth-theme \
       myna myna-server myna-server-whisper myna-server-openvino llama-cpp llama-cpp-cuda \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
@@ -540,6 +540,19 @@ RUN test -x /usr/libexec/orbylis-pairingd \
     && grep -q 'port="47633"' /usr/lib/firewalld/services/orbylis-pairing.xml \
     && grep -q 'port="3392"' /usr/lib/firewalld/services/orbylis-pairing.xml \
     && test -e /usr/lib64/orbylissettings/network/liborg.orbylis.settings.pairing.so
+
+# Remote Control (orbylis-porthole-host): off until turned on in Settings, Sharing; the Tailscale zone opens its ports
+RUN test -x /usr/libexec/orbylis-porthole-hostd \
+    && test -x /usr/libexec/orbylis-porthole-agent \
+    && test "$(systemctl is-enabled orbylis-porthole-hostd.service 2>/dev/null || true)" != enabled \
+    && test "$(systemctl --global is-enabled orbylis-porthole-agent.socket)" = enabled \
+    && test -e /usr/lib/pam.d/orbylis-porthole \
+    && grep -q 'port="7444"' /usr/lib/firewalld/services/orbylis-porthole.xml \
+    && firewall-offline-cmd --zone=tailscale --list-services | grep -qw orbylis-porthole \
+    && gst-inspect-1.0 --exists webrtcbin \
+    && gst-inspect-1.0 --exists nicesink \
+    && gst-inspect-1.0 --exists pipewiresrc \
+    && gst-inspect-1.0 --exists rtpav1pay
 
 # Fonts for everyone (orbylis-fontsd). /usr/local is part of the read-only image, so its fonts folder is where a mount
 # puts the one in /var, which fontconfig and every Flatpak then read. It must be a real folder: WebKitGTK's sandbox
