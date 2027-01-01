@@ -12,6 +12,9 @@ set -eu
 GRUB=${ORBYLIS_GRUB_DIR:-/boot/grub2}
 BEGIN='# >>> orbylis-boot-menu'
 END='# <<< orbylis-boot-menu'
+# The block as it was named before the rename, left behind on computers installed back then
+OLD_BEGIN='# >>> oculus-boot-menu'
+OLD_END='# <<< oculus-boot-menu'
 
 block() {
     cat <<CONFIG
@@ -47,6 +50,10 @@ install_block() {
     new=$(mktemp)
     if [ -e "$cfg" ]; then
         sed "/^$BEGIN/,/^$END/d" "$cfg" > "$new"
+        # Only a whole block: without its end, the rest of the file would go with it
+        if grep -q "^$OLD_END" "$new"; then
+            sed -i "/^$OLD_BEGIN/,/^$OLD_END/d" "$new"
+        fi
     fi
     block >> "$new"
     if [ ! -e "$cfg" ] || ! cmp -s "$new" "$cfg"; then

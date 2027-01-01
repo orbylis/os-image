@@ -18,6 +18,15 @@ printf "set timeout=5\nmenuentry 'Windows' {\n  true\n}\n" > "$work/custom.cfg"
 head -1 "$work/custom.cfg" | grep -qx 'set timeout=5' && grep -q "menuentry 'Windows'" "$work/custom.cfg" \
     || fail "other content was lost"
 
+printf "# >>> oculus-boot-menu (old)\nset boot_pending=1\n# <<< oculus-boot-menu\nmenuentry 'Windows' {\n  true\n}\n" > "$work/custom.cfg"
+"$menu" install
+! grep -q oculus-boot-menu "$work/custom.cfg" || fail "the block from before the rename was kept"
+grep -q "menuentry 'Windows'" "$work/custom.cfg" || fail "other content was lost with the old block"
+
+printf "# >>> oculus-boot-menu (cut short)\nmenuentry 'Windows' {\n  true\n}\n" > "$work/custom.cfg"
+"$menu" install
+grep -q "menuentry 'Windows'" "$work/custom.cfg" || fail "an unfinished old block took the rest with it"
+
 grub2-editenv "$work/grubenv" create
 grub2-editenv "$work/grubenv" set boot_pending=1
 "$menu" good
