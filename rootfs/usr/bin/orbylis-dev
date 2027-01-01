@@ -211,7 +211,7 @@ azure_doctor() {
     fi
 }
 
-# Everything needed to build apps for this release (https://orbylis.org/developers/apps/)
+# Everything needed to build apps for this release (https://docs.orbylis.org/apps/)
 sdk() {
     local version
     version=$(. "${ORBYLIS_OS_RELEASE:-/usr/lib/os-release}" && printf %s "${VERSION_ID:-}")
