@@ -56,7 +56,7 @@ newest="$(podman run --rm "$base" bash -c \
     | grep -E "\.$arch\$" | sort -uV | tail -n1)"
 [ -n "$newest" ] || newest="$kernel"
 
-published="$(skopeo inspect --no-tags "docker://$image:latest" 2>/dev/null || true)"
+published="$(skopeo inspect --no-tags "docker://$image:${STREAM_TAG:-latest}" 2>/dev/null || true)"
 pub_kernel="$(jq -r '.Labels["org.orbylis.kernel.version"] // empty' <<<"$published" 2>/dev/null || true)"
 pub_nvidia="$(jq -r '.Labels["org.orbylis.nvidia.version"] // empty' <<<"$published" 2>/dev/null || true)"
 

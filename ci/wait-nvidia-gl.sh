@@ -23,6 +23,9 @@ published() {
 }
 running() { gh run list -R "$repo" -w "$workflow" -L 10 --json status --jq '[.[] | select(.status != "completed")] | length'; }
 
+ref=main
+case ${GITHUB_REF_NAME:-} in orbylis/release/*) ref=$GITHUB_REF_NAME ;; esac
+
 start=$SECONDS tries=0 last=
 while ! published; do
     [ $((SECONDS - start)) -lt "$timeout" ] || { echo "wait-nvidia-gl: still no extension for $nv after ${timeout}s" >&2; exit 1; }
@@ -31,7 +34,7 @@ while ! published; do
     if [ -z "$last" ] || { [ $((SECONDS - last)) -ge "$grace" ] && [ "$(running)" = 0 ]; }; then
         [ "$tries" -lt 3 ] || { echo "wait-nvidia-gl: $workflow ran $tries times without publishing $nv" >&2; exit 1; }
         echo "wait-nvidia-gl: building the extension for $nv"
-        gh workflow run "$workflow" -R "$repo" -f version="$nv"
+        gh workflow run "$workflow" -R "$repo" --ref "$ref" -f version="$nv"
         tries=$((tries + 1)) last=$SECONDS
     fi
     sleep "$poll"

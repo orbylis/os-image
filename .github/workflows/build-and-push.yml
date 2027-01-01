@@ -2,7 +2,7 @@ name: Build and push
 
 on:
   push:
-    branches: [main]
+    branches: [main, "orbylis/release/**"]
     tags: ["v*"]
   pull_request:
   # orbylis/packages starts a run with workflow_dispatch when orbylis-repo is rebuilt.
@@ -29,7 +29,7 @@ on:
 # Builds publish the same tags: never run two at once. Dry runs (publish=false) only push dev-channel images, so
 # they get their own group and neither wait for nor displace the publishing builds.
 concurrency:
-  group: build-and-push${{ (github.event_name == 'workflow_dispatch' && !inputs.publish) && '-dry-run' || '' }}
+  group: build-and-push-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' && !inputs.publish) && '-dry-run' || '' }}
   cancel-in-progress: false
 
 env:
@@ -47,6 +47,8 @@ jobs:
       id-token: write # keyless cosign via GitHub OIDC
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {repository: orbylis/.github, ref: main, path: shared, persist-credentials: false}
 
       # publish: this run publishes the final image. can_push: this run may push the cache/tier images (every
       # non-PR run; dry runs push them under the dev channel so they never touch what users or CI consume).
@@ -58,9 +60,21 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "${{ inputs.publish }}" = false ]; then publish=false; fi
           # Only main, the release branches and release tags publish
           case "$GITHUB_REF" in refs/heads/main|refs/heads/orbylis/release/*|refs/tags/v*) ;; *) publish=false ;; esac
+          # The version this branch builds. Fails for a release past its end of life: nothing is published from it.
+          version=
+          if [ "$publish" = true ]; then version=$(python3 -I shared/ci/eol.py resolve "$GITHUB_REF"); fi
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # stream: the tag this branch's systems follow. latest is the development version's; a release has its number
+          case "$GITHUB_REF" in
+            refs/heads/orbylis/release/*)
+              release=${GITHUB_REF_NAME#orbylis/release/}
+              stream=$release dev=dev-$release repo=ghcr.io/orbylis/orbylis-repo:$release ;;
+            *) stream=latest dev=dev repo=ghcr.io/orbylis/orbylis-repo:latest ;;
+          esac
+          { echo "stream=$stream"; echo "dev=$dev"; echo "repo_image=$repo"; } >> "$GITHUB_OUTPUT"
           echo "can_push=$can_push" >> "$GITHUB_OUTPUT"
-          echo "channel=$([ "$publish" = true ] && echo latest || echo dev)" >> "$GITHUB_OUTPUT"
+          echo "channel=$([ "$publish" = true ] && echo "$stream" || echo "$dev")" >> "$GITHUB_OUTPUT"
 
       # Fail fast, before the long image build: the default apps downloaded on first boot
       # must be exactly the `default: true` apps of the Orbylis remote (orbylis/flatpak-remote).
@@ -97,10 +111,11 @@ jobs:
         id: select
         env:
           EVENT_NAME: ${{ github.event_name }}
+          STREAM_TAG: ${{ steps.ctx.outputs.stream }}
         run: nvidia/ci-select.sh "$IMAGE"
 
       - name: Report held-back kernel
-        if: steps.select.outputs.held_back == 'true' && steps.ctx.outputs.publish == 'true'
+        if: steps.select.outputs.held_back == 'true' && steps.ctx.outputs.publish == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -111,7 +126,7 @@ jobs:
           else gh issue create --label kernel-holdback --title "$title" --body "$body"; fi
 
       - name: Close held-back kernel issue
-        if: steps.select.outputs.held_back == 'false' && steps.ctx.outputs.publish == 'true'
+        if: steps.select.outputs.held_back == 'false' && steps.ctx.outputs.publish == 'true' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -147,7 +162,8 @@ jobs:
                 --build-arg "NVIDIA_VERSION=${{ steps.select.outputs.nvidia_version }}"
                 --build-arg "NVIDIA_AKMODS=${{ steps.select.outputs.nvidia_akmods }}"
                 --build-arg "UBLUE_AKMODS=${{ steps.select.outputs.ublue_akmods }}"
-                --label "org.orbylis.base.digest=${{ steps.select.outputs.base_digest }}")
+                --label "org.orbylis.base.digest=${{ steps.select.outputs.base_digest }}"
+                --build-arg "ORBYLIS_REPO_IMAGE=${{ steps.ctx.outputs.repo_image }}")
           [ -z "${{ steps.tier.outputs.tier }}" ] || args+=(--build-arg "FEDORA_TIER=${{ steps.tier.outputs.tier }}")
           podman build "${args[@]}" -t "$IMAGE:ci" .
 
@@ -162,6 +178,14 @@ jobs:
           printf 'FROM %s\nARG PACKAGES\nARG PROVIDES\nLABEL org.orbylis.packages=$PACKAGES org.orbylis.provides=$PROVIDES\n' "$IMAGE:ci" \
             | podman build --timestamp 1 --build-arg "PACKAGES=$list" --build-arg "PROVIDES=$provides" -t "$IMAGE:ci" -f - "$(mktemp -d)"
 
+      - name: The image is the version its branch builds
+        if: steps.ctx.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.ctx.outputs.version }}
+        run: |
+          built="$(podman run --rm --entrypoint cat "$IMAGE:ci" /usr/lib/os-release | sed -n 's/^VERSION_ID=//p' | tr -d '"')"
+          [ "$built" = "$VERSION" ] || { echo "the image says $built, this branch builds $VERSION"; exit 1; }
+
       - name: bootc container lint
         run: podman run --rm "$IMAGE:ci" bootc container lint
 
@@ -172,11 +196,12 @@ jobs:
         continue-on-error: true
         run: |
           . ci/lib.sh
-          prev="$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:dev" 2>/dev/null || true)"
-          podman tag "$IMAGE:ci" "$IMAGE:dev"
-          push_retry --digestfile dev-digest "$IMAGE:dev"
+          DEV="${{ steps.ctx.outputs.dev }}"
+          prev="$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:$DEV" 2>/dev/null || true)"
+          podman tag "$IMAGE:ci" "$IMAGE:$DEV"
+          push_retry --digestfile dev-digest "$IMAGE:$DEV"
           if [ -n "$prev" ]; then python3 -I tools/layer-diff.py ghcr.io/orbylis/os-image "$prev" "$(cat dev-digest)"
-          else echo "no previous :dev image to compare with"; fi
+          else echo "no previous :$DEV image to compare with"; fi
 
       # cosign 2.x: containers (bootc, podman) read only its signature format, not the bundle format 3.x writes.
       - name: Install cosign
@@ -188,7 +213,7 @@ jobs:
       - name: Remember the published image
         if: steps.ctx.outputs.publish == 'true'
         id: prev
-        run: echo "digest=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:latest" 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+        run: echo "digest=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$IMAGE:${{ steps.ctx.outputs.stream }}" 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
 
       # Installed systems verify our key signature (rootfs/etc/containers/policy.json) and refuse anything else, so a
       # build is pushed under its date tag first and gets the tags users follow only once it is signed and verified.
@@ -198,6 +223,7 @@ jobs:
         run: |
           . ci/lib.sh
           DATE_TAG="$(date -u +%Y%m%d)"
+          case "$GITHUB_REF" in refs/heads/orbylis/release/*) DATE_TAG="${GITHUB_REF_NAME#orbylis/release/}-$DATE_TAG" ;; esac
           podman tag "$IMAGE:ci" "$IMAGE:$DATE_TAG"
           push_retry --digestfile digest "$IMAGE:$DATE_TAG"
           echo "date_tag=$DATE_TAG" >> "$GITHUB_OUTPUT"
@@ -240,7 +266,8 @@ jobs:
           # Release stream tag: the installer ISO for VERSION_ID installs, and installed systems follow, this tag
           STREAM="$(podman run --rm --entrypoint cat "$IMAGE:ci" /usr/lib/os-release | sed -n 's/^VERSION_ID=//p' | tr -d '"')"
           [ -n "$STREAM" ] || { echo "cannot read VERSION_ID from the image"; exit 1; }
-          TAGS="latest $STREAM"
+          TAGS="$STREAM"
+          case "$GITHUB_REF" in refs/heads/orbylis/release/*) ;; *) TAGS="latest $STREAM" ;; esac
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then TAGS="$TAGS ${GITHUB_REF_NAME}"; fi
           # Copy the signed manifest to each tag inside the registry, so the tag cannot resolve to another digest
           copy_retry() { local i; for i in 1 2 3; do skopeo copy --preserve-digests "$@" && return 0; echo "copy failed (attempt $i)" >&2; sleep 15; done; return 1; }
