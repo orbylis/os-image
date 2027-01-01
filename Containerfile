@@ -68,7 +68,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       stable-diffusion-cpp stable-diffusion-cpp-cuda acestep-cpp acestep-cpp-cuda \
     ; rc=$?; rm -f /etc/yum.repos.d/orbylis-pantheon.repo; [ $rc -eq 0 ] || exit $rc \
     && rpm -qa --qf '%{NAME}\n' | sort -u > /after.txt \
-    && comm -13 /before.txt /after.txt | grep -vE '^(orbylis-|libghostty-|git-credential-manager$|gpg-pubkey|myna|llama-cpp|stable-diffusion-cpp|acestep-cpp|cuda-cudart|libcublas|sherpa-onnx|ctranslate2|python3-(ctranslate2|faster-whisper|av|openvino-genai)$|openvino-(genai|tokenizers))' > /closure.txt \
+    && comm -13 /before.txt /after.txt | grep -vE '^(orbylis-|libghostty-|git-credential-manager$|gpg-pubkey|gstreamer1-plugin-rsrtp|myna|llama-cpp|stable-diffusion-cpp|acestep-cpp|cuda-cudart|libcublas|sherpa-onnx|ctranslate2|python3-(ctranslate2|faster-whisper|av|openvino-genai)$|openvino-(genai|tokenizers))' > /closure.txt \
     && test -s /closure.txt
 
 # ---------------------------------------------------------------------------
