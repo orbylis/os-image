@@ -1,0 +1,9 @@
+# Orbylis Desktop: the login screen an account with a screen time limit is taken to when it locks
+# (orbylis-switch-greeter.service, started by orbylis-familyd). The same greeter as config.toml on a terminal of its own:
+# vt must match Family.Switcher.VT in orbylis-family.
+[terminal]
+vt = 7
+
+[default_session]
+command = "systemd-cat -t orbylis-greeter env GALA_SESSION_TYPE=greeter XDG_CURRENT_DESKTOP=Pantheon gala --wayland"
+user = "greetd"

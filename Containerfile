@@ -535,6 +535,12 @@ RUN for f in login su; do \
     && test "$(systemctl --global is-enabled orbylis-family-agent.service)" = enabled \
     && test "$(systemctl --global is-enabled orbylis-activityd.service)" = enabled
 
+# A locked account with a screen time limit goes to a second login screen (orbylis-familyd starts it): it is the same
+# greeter as the first, on the terminal the service switches to
+RUN systemctl cat orbylis-switch-greeter.service >/dev/null \
+    && grep -qx 'vt = 7' /etc/greetd/switch.toml \
+    && test "$(grep -E '^(command|user) =' /etc/greetd/switch.toml)" = "$(grep -E '^(command|user) =' /etc/greetd/config.toml)"
+
 # Pairing between a person's own computers (orbylis-pairing): the system service starts on its first call, the session
 # agent answers the person's own computers. The Tailscale zone opens its ports (orbylis-pairing firewalld service).
 RUN test -x /usr/libexec/orbylis-pairingd \

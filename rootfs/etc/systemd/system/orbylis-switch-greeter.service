@@ -1,0 +1,16 @@
+# Orbylis Desktop: a second greetd, up only while a locked account with a screen time limit waits. orbylis-familyd
+# starts and stops it; its session is then not the one on the screen, so the time isn't counted.
+[Unit]
+Description=Login screen for a locked account with a screen time limit
+After=systemd-user-sessions.service greetd.service
+Conflicts=getty@tty7.service kmsconvt@tty7.service
+
+[Service]
+Type=simple
+ExecStart=greetd --config /etc/greetd/switch.toml
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared
+Restart=on-failure
+RestartSec=1
