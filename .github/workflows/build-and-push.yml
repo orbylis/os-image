@@ -5,13 +5,18 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  # orbylis-repo was rebuilt (orbylis/packages)
+  # orbylis/packages starts a run with workflow_dispatch when orbylis-repo is rebuilt.
+  # repository_dispatch is what it sent before: remove it once it has moved.
   repository_dispatch:
     types: [orbylis-repo-updated]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
     inputs:
+      source:
+        description: "What asked for this run"
+        type: string
+        default: ""
       publish:
         description: "Publish the image (latest tags, signing, installer dispatch). Off = dry run: tier-1 image is pushed under a dev tag only."
         type: boolean
@@ -33,6 +38,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # The signing keys are only handed out to builds that may publish
+    environment: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/orbylis/release/') || startsWith(github.ref, 'refs/tags/v')) && 'publish' || '' }}
     permissions:
       contents: read
       packages: write
@@ -49,6 +56,8 @@ jobs:
           publish=true; can_push=1
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then publish=false; can_push=""; fi
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "${{ inputs.publish }}" = false ]; then publish=false; fi
+          # Only main, the release branches and release tags publish
+          case "$GITHUB_REF" in refs/heads/main|refs/heads/orbylis/release/*|refs/tags/v*) ;; *) publish=false ;; esac
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
           echo "can_push=$can_push" >> "$GITHUB_OUTPUT"
           echo "channel=$([ "$publish" = true ] && echo latest || echo dev)" >> "$GITHUB_OUTPUT"
@@ -172,7 +181,7 @@ jobs:
       # cosign 2.x: containers (bootc, podman) read only its signature format, not the bundle format 3.x writes.
       - name: Install cosign
         if: steps.ctx.outputs.publish == 'true'
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
         with:
           cosign-release: v2.6.6
 
@@ -206,7 +215,7 @@ jobs:
       - name: Token for the Flatpak remote
         if: steps.ctx.outputs.publish == 'true'
         id: flatpak-app
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ secrets.ORBYLIS_APP_ID }}
           private-key: ${{ secrets.ORBYLIS_APP_PRIVATE_KEY }}
@@ -245,20 +254,22 @@ jobs:
       - name: Create dispatch token
         if: steps.ctx.outputs.publish == 'true'
         id: app
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1
         with:
           app-id: ${{ secrets.ORBYLIS_APP_ID }}
           private-key: ${{ secrets.ORBYLIS_APP_PRIVATE_KEY }}
           owner: orbylis
           repositories: installer
 
-      - name: Dispatch os-image-release to installer
+      - name: Start the installer build
         if: steps.ctx.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          gh api repos/orbylis/installer/dispatches \
-            -f event_type=os-image-release \
-            -F "client_payload[image_tag]=${{ steps.push.outputs.date_tag }}" \
-            -F "client_payload[image_digest]=${{ steps.push.outputs.digest }}" \
-            -F "client_payload[image]=$IMAGE@${{ steps.push.outputs.digest }}"
+          ref=main
+          case "$GITHUB_REF_NAME" in orbylis/release/*) ref=$GITHUB_REF_NAME ;; esac
+          gh api repos/orbylis/installer/actions/workflows/build-images.yml/dispatches \
+            -f "ref=$ref" \
+            -f "inputs[image]=$IMAGE@${{ steps.push.outputs.digest }}" \
+            -f "inputs[image_tag]=${{ steps.push.outputs.date_tag }}" \
+            -f "inputs[image_digest]=${{ steps.push.outputs.digest }}"
