@@ -300,14 +300,17 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
 # mise (polyglot toolchain manager, https://mise.jdx.dev) from its COPR. Installed here, not in tier 1, so the Fedora tier
 # stays Fedora-only. The Orbylis layers are rebuilt on every CI run (daily schedule, no build cache), so each build takes
 # the newest COPR build. The repo file is removed in the same RUN, like the Pantheon repo above.
-RUN printf '[copr-jdxcode-mise]\nname=mise (COPR jdxcode/mise, build-time)\nbaseurl=https://download.copr.fedorainfracloud.org/results/jdxcode/mise/fedora-$releasever-$basearch/\ngpgcheck=1\ngpgkey=https://download.copr.fedorainfracloud.org/results/jdxcode/mise/pubkey.gpg\nenabled=1\nskip_if_unavailable=0\n' > /etc/yum.repos.d/copr-jdxcode-mise.repo \
+# The repositories' keys are in repo-keys/: a key fetched along with the packages would vouch for whatever came
+RUN --mount=type=bind,source=repo-keys,target=/repo-keys \
+    printf '[copr-jdxcode-mise]\nname=mise (COPR jdxcode/mise, build-time)\nbaseurl=https://download.copr.fedorainfracloud.org/results/jdxcode/mise/fedora-$releasever-$basearch/\ngpgcheck=1\ngpgkey=file:///repo-keys/mise-copr.gpg\nenabled=1\nskip_if_unavailable=0\n' > /etc/yum.repos.d/copr-jdxcode-mise.repo \
     && dnf -y install mise \
     ; rc=$?; rm -f /etc/yum.repos.d/copr-jdxcode-mise.repo; dnf clean all; exit $rc
 
 # Tailscale (https://tailscale.com) from its official repo, same pattern as mise: installed in tier 2 so tier 1 stays Fedora-only,
 # and the repo file is removed in the same RUN. The unit stays disabled: Settings > Network and onboarding turn it on
 # (orbylis-tailscale helper), so a machine that never opts in runs no Tailscale daemon.
-RUN printf '[tailscale-stable]\nname=Tailscale stable (build-time)\nbaseurl=https://pkgs.tailscale.com/stable/fedora/$basearch\nenabled=1\ntype=rpm\nrepo_gpgcheck=1\ngpgcheck=1\ngpgkey=https://pkgs.tailscale.com/stable/fedora/repo.gpg\nskip_if_unavailable=0\n' > /etc/yum.repos.d/tailscale.repo \
+RUN --mount=type=bind,source=repo-keys,target=/repo-keys \
+    printf '[tailscale-stable]\nname=Tailscale stable (build-time)\nbaseurl=https://pkgs.tailscale.com/stable/fedora/$basearch\nenabled=1\ntype=rpm\nrepo_gpgcheck=1\ngpgcheck=1\ngpgkey=file:///repo-keys/tailscale.gpg\nskip_if_unavailable=0\n' > /etc/yum.repos.d/tailscale.repo \
     && dnf -y install tailscale \
     ; rc=$?; rm -f /etc/yum.repos.d/tailscale.repo; dnf clean all; exit $rc
 

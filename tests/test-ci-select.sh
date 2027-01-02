@@ -24,7 +24,15 @@ case "$1" in
     run) echo "7.3.11-300.fc45.$(uname -m)" ;;
 esac
 P
-chmod +x "$tmp/bin/skopeo" "$tmp/bin/podman"
+# cosign: signed unless $STATE/unsigned names the image
+cat >"$tmp/bin/cosign" <<'P'
+#!/bin/bash
+ref="${!#}"
+[ "$1 $2" = "verify --key" ] && [ -s "$3" ] || exit 2
+[ -f "$STATE/unsigned" ] && [ "${ref%@*}" = "$(cat "$STATE/unsigned")" ] && exit 1
+exit 0
+P
+chmod +x "$tmp/bin/skopeo" "$tmp/bin/podman" "$tmp/bin/cosign"
 
 old="7.3.10-300.fc45.x86_64"; new="7.3.11-300.fc45.x86_64"
 tag() { echo "$3" >"$tmp/state/$1_$2"; } # repo tag kernel
@@ -61,5 +69,13 @@ expect "ublue_akmods=ghcr.io/ublue-os/akmods@sha256:akmods:main-45-$old" "$out"
 # No kernel has both
 reset; publish akmods-nvidia-open; rm "$tmp/state/akmods-nvidia-open_main-45-$old"
 if out="$(run)"; then echo "FAIL: selected a kernel only one image has:"; echo "$out"; exit 1; fi
+
+# Either image without Universal Blue's signature stops the build
+for repo in akmods akmods-nvidia-open; do
+    reset; publish akmods; publish akmods-nvidia-open
+    echo "ghcr.io/ublue-os/$repo" >"$tmp/state/unsigned"
+    ! out="$(run)" || { echo "FAIL: an unsigned $repo was used"; exit 1; }
+    grep -q "not signed" "$tmp/log" || { echo "FAIL: $repo: no reason given"; cat "$tmp/log"; exit 1; }
+done
 
 echo "ok: the kernel is the newest one both akmods images have"

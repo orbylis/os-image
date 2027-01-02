@@ -35,15 +35,23 @@ kernel_mismatched() {
 # Fedora has already moved on).
 kernel_install() {
     local vr="$1" arch="$2"; shift 2
-    local ver="${vr%%-*}" rel="${vr#*-}" tmp pkgs=() name
+    local ver="${vr%%-*}" rel="${vr#*-}" tmp pkgs=() name key release
     if dnf -y install --allowerasing "${@/%/-$vr}" 2>/dev/null; then return 0; fi
     echo "kernel: $vr not in the enabled repos, fetching from Koji" >&2
     tmp="$(mktemp -d)"
+    # A package file given to dnf is installed unchecked, so each is checked here: against this Fedora's key alone, in a
+    # key database of its own, and from Koji's signed copy (the plain one carries no signature at all).
+    release="$(. "${OS_RELEASE:-/usr/lib/os-release}" && echo "$VERSION_ID")"
+    rpmkeys --dbpath "$tmp/db" --import "${FEDORA_KEYS:-/usr/share/pki/rpm-gpg}/RPM-GPG-KEY-fedora-$release-primary" || return 1
+    key="$(rpm --dbpath "$tmp/db" -qa 'gpg-pubkey*' --qf '%{VERSION}')"
+    key="${key: -8}"
     for name in "$@"; do
         curl -fsSL --retry 3 -o "$tmp/$name.rpm" \
-            "https://kojipkgs.fedoraproject.org/packages/kernel/$ver/$rel/$arch/$name-$vr.$arch.rpm" || return 1
+            "https://kojipkgs.fedoraproject.org/packages/kernel/$ver/$rel/data/signed/$key/$arch/$name-$vr.$arch.rpm" || return 1
+        rpmkeys --dbpath "$tmp/db" --define '_pkgverify_level signature' --checksig "$tmp/$name.rpm" >/dev/null \
+            || { echo "kernel: $name-$vr.$arch is not signed by Fedora $release's key" >&2; return 1; }
         pkgs+=("$tmp/$name.rpm")
     done
-    dnf -y install --allowerasing "${pkgs[@]}"
+    dnf -y install --allowerasing "${pkgs[@]}" || return 1
     rm -rf "$tmp"
 }

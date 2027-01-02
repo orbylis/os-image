@@ -90,6 +90,7 @@ jobs:
           tests/test-rebuild-guard.sh
           tests/test-ensure-tier.sh
           tests/test-ci-select.sh
+          tests/test-kernel-koji.sh
           tests/test-sign-image.sh
           tests/test-xbox-firmware.sh
           tests/test-mok-status.sh
@@ -101,6 +102,12 @@ jobs:
           tests/test-nvidia-pm.sh
           tests/test-wait-nvidia-gl.sh
           tests/test-signature-policy.sh
+
+      # cosign 2.x: containers (bootc, podman) read only its signature format, not the bundle format 3.x writes. Also checks Universal Blue's below.
+      - name: Install cosign
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+        with:
+          cosign-release: v2.6.6
 
       # NVIDIA driver and kernel come from Universal Blue's akmods image (their signed modules, which Easy Anti-Cheat
       # accepts). The kernel is held back while their modules (NVIDIA or hardware) trail Fedora's newest kernel.
@@ -203,13 +210,6 @@ jobs:
           push_retry --digestfile dev-digest "$IMAGE:$DEV"
           if [ -n "$prev" ]; then python3 -I tools/layer-diff.py ghcr.io/orbylis/os-image "$prev" "$(cat dev-digest)"
           else echo "no previous :$DEV image to compare with"; fi
-
-      # cosign 2.x: containers (bootc, podman) read only its signature format, not the bundle format 3.x writes.
-      - name: Install cosign
-        if: steps.ctx.outputs.publish == 'true'
-        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
-        with:
-          cosign-release: v2.6.6
 
       - name: Remember the published image
         if: steps.ctx.outputs.publish == 'true'

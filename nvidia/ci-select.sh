@@ -43,6 +43,11 @@ if ! drivers_digest="$(drivers_digest_for "$kernel")"; then
     [ "$kernel" = "$older" ] || { echo "$akmods_repo:$flavor-$fedora-$older is built for $kernel" >&2; exit 1; }
     drivers_digest="$(drivers_digest_for "$kernel")" || { echo "no $drivers_repo build for kernel $kernel" >&2; exit 1; }
 fi
+# The build installs what these hold as root, so each has to be signed with Universal Blue's key (kept here, not fetched)
+key="$(dirname "$0")/ublue-akmods-cosign.pub"
+for ref in "$akmods_repo@$digest" "$drivers_repo@$drivers_digest"; do
+    cosign verify --key "$key" "$ref" >/dev/null || { echo "$ref is not signed with Universal Blue's key" >&2; exit 1; }
+done
 echo "Universal Blue akmods: NVIDIA $nvidia for kernel $kernel ($digest)" >&2
 
 base="quay.io/fedora/fedora-bootc:$fedora"
