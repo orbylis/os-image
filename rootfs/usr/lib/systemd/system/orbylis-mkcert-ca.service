@@ -1,7 +1,6 @@
 [Unit]
 Description=Create and trust the local development CA (mkcert)
 Documentation=file:///usr/share/doc/orbylis/adr/0010-developer-platform.md
-ConditionPathExists=!/var/lib/orbylis/mkcert/rootCA.pem
 After=local-fs.target
 Before=multi-user.target
 

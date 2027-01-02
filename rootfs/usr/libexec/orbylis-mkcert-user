@@ -5,7 +5,8 @@
 # Never prompts and never fails the login.
 CA=/var/lib/orbylis/mkcert
 state="${XDG_DATA_HOME:-$HOME/.local/share}/orbylis"
-marker="$state/mkcert-user-done"
+# Numbered with the CA's form: 2 is the one limited to localhost, and everyone's setup runs again for it
+marker="$state/mkcert-user-done-2"
 [ -e "$CA/rootCA.pem" ] || { echo "no machine CA yet (orbylis-mkcert-ca.service), will retry next login" >&2; exit 1; }
 command -v mkcert >/dev/null 2>&1 || exit 1
 mkdir -p "$state"
@@ -16,6 +17,14 @@ if command -v certutil >/dev/null 2>&1; then
         mkdir -p "$nssdb"
         certutil -N --empty-password -d "sql:$nssdb" >/dev/null 2>&1 || true
     fi
+    # Whatever CA of this computer was trusted before comes out first, in Chrome-style apps and Firefox alike
+    for db in "$nssdb" "$HOME"/.mozilla/firefox/*/; do
+        [ -e "$db/cert9.db" ] || continue
+        certutil -L -d "sql:$db" 2>/dev/null | sed -n 's/^\(mkcert development CA.*[^ ]\)  *[A-Za-z]*,[A-Za-z]*,[A-Za-z]* *$/\1/p' |
+            while IFS= read -r nickname; do
+                certutil -D -d "sql:$db" -n "$nickname" >/dev/null 2>&1 || true
+            done
+    done
     # Only the public certificate is given to mkcert here, so this also works for users who cannot read the key.
     tmp=$(mktemp -d) || exit 1
     cp "$CA/rootCA.pem" "$tmp/rootCA.pem"
@@ -26,9 +35,12 @@ fi
 if [ -r "$CA/rootCA-key.pem" ]; then
     dir="${XDG_DATA_HOME:-$HOME/.local/share}/mkcert"
     mkdir -p "$dir"
+    # One from an earlier CA is made again
+    openssl verify -CAfile "$CA/rootCA.pem" "$dir/localhost+wildcard.pem" >/dev/null 2>&1 ||
+        rm -f "$dir/localhost+wildcard.pem" "$dir/localhost+wildcard-key.pem"
     if [ ! -e "$dir/localhost+wildcard.pem" ]; then
         CAROOT="$CA" mkcert -cert-file "$dir/localhost+wildcard.pem" -key-file "$dir/localhost+wildcard-key.pem" \
-            localhost "*.localhost" 127.0.0.1 ::1 >/dev/null 2>&1 || echo "wildcard certificate failed (non-fatal)" >&2
+            localhost "*.localhost" >/dev/null 2>&1 || echo "wildcard certificate failed (non-fatal)" >&2
     fi
 fi
 : > "$marker"

@@ -40,7 +40,7 @@ doctor() {
     echo "Local HTTPS"
     if [ -e "$CA/rootCA.pem" ]; then ok "local CA exists ($CA)"; else bad "no local CA yet" "sudo systemctl start orbylis-mkcert-ca.service"; fi
     if trust list 2>/dev/null | grep -qi mkcert; then ok "local CA is trusted system-wide"; else bad "local CA is not in the system trust store" "sudo /usr/libexec/orbylis-mkcert-ca"; fi
-    if [ -e "$state/orbylis/mkcert-user-done" ]; then ok "per-user setup done"; else warn "per-user setup pending (runs at next login: systemctl --user start orbylis-mkcert-user.service)"; fi
+    if [ -e "$state/orbylis/mkcert-user-done-2" ]; then ok "per-user setup done"; else warn "per-user setup pending (runs at next login: systemctl --user start orbylis-mkcert-user.service)"; fi
     echo "Toolchains"
     if command -v mise >/dev/null 2>&1; then ok "$(mise --version 2>/dev/null | head -1)"; else bad "mise not found" "this image should ship it"; fi
     session_path=$(systemctl --user show-environment 2>/dev/null | sed -n 's/^PATH=//p')

@@ -53,6 +53,24 @@ for f in usr/libexec/orbylis-mkcert-ca usr/libexec/orbylis-mkcert-user usr/bin/o
 done
 for f in etc/profile.d/orbylis-mise.sh etc/profile.d/orbylis-dev-shell.sh; do bash -n "$root/$f" || fail "$f has a syntax error"; done
 
+# The development CA vouches for localhost names and nothing else: an administrator's program can read its key
+(
+    ca=$(mktemp -d)
+    trap 'rm -rf "$ca"' EXIT
+    "$root/usr/libexec/orbylis-mkcert-ca" --make "$ca" || fail "orbylis-mkcert-ca --make"
+    openssl req -newkey rsa:2048 -nodes -subj /CN=leaf -keyout "$ca/leaf.key" -out "$ca/leaf.csr" 2>/dev/null
+    signed_for() {
+        printf 'subjectAltName=%s\nextendedKeyUsage=serverAuth\n' "$1" > "$ca/ext"
+        openssl x509 -req -in "$ca/leaf.csr" -CA "$ca/rootCA.pem" -CAkey "$ca/rootCA-key.pem" -CAcreateserial \
+            -days 30 -extfile "$ca/ext" -out "$ca/leaf.pem" 2>/dev/null
+        openssl verify -purpose sslserver -CAfile "$ca/rootCA.pem" "$ca/leaf.pem" >/dev/null 2>&1
+    }
+    signed_for 'DNS:localhost,DNS:*.localhost' || fail "the CA must vouch for localhost names"
+    for other in DNS:google.com DNS:localhost.example.com DNS:app.test IP:127.0.0.1 IP:::1 DNS:localhost,DNS:google.com; do
+        ! signed_for "$other" || fail "the CA must not vouch for $other"
+    done
+) || exit 1
+
 # orbylis-toolbox-enter always enters the standard toolbox, whatever other containers exist
 (
     stub=$(mktemp -d)
