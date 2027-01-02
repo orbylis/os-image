@@ -52,7 +52,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-gala orbylis-panel orbylis-dock orbylis-greeter orbylis-session-settings \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
-      orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
+      orbylis-agent-geoclue2 orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
       orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-orby orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
       orbylis-panel-datetime orbylis-panel-dictation orbylis-panel-keyboard orbylis-panel-network orbylis-panel-nightlight \
       orbylis-panel-notifications orbylis-panel-omarchy orbylis-panel-power orbylis-panel-sni orbylis-panel-sound \
@@ -243,7 +243,7 @@ RUN --mount=type=bind,from=orbylis-repo,source=/repo,target=/localrepo \
       orbylis-gala orbylis-panel orbylis-dock orbylis-greeter orbylis-session-settings \
       orbylis-settings-daemon orbylis-settings orbylis-applications-menu orbylis-files orbylis-terminal \
       orbylis-stylesheet orbylis-icons orbylis-sound-theme orbylis-wallpapers orbylis-default-settings \
-      orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
+      orbylis-agent-geoclue2 orbylis-pantheon-agent-polkit orbylis-portals orbylis-notifications orbylis-quick-settings \
       orbylis-onboarding orbylis-initial-setup orbylis-pantheon-wayland orbylis-models orbylis-agent orbylis-orby orbylis-settings-ai orbylis-panel-models orbylis-panel-agents orbylis-panel-bluetooth \
       orbylis-panel-datetime orbylis-panel-dictation orbylis-panel-keyboard orbylis-panel-network orbylis-panel-nightlight \
       orbylis-panel-notifications orbylis-panel-omarchy orbylis-panel-power orbylis-panel-sni orbylis-panel-sound \
@@ -540,6 +540,13 @@ RUN for f in login su; do \
 RUN systemctl cat orbylis-switch-greeter.service >/dev/null \
     && grep -qx 'vt = 7' /etc/greetd/switch.toml \
     && test "$(grep -E '^(command|user) =' /etc/greetd/switch.toml)" = "$(grep -E '^(command|user) =' /etc/greetd/config.toml)"
+
+# Location Services: GeoClue asks orbylis-agent-geoclue2, which follows the switch in Settings. GeoClue's demo agent,
+# which allows everything, must not start or be allowed.
+RUN rm /etc/xdg/autostart/geoclue-demo-agent.desktop \
+    && test -x /usr/libexec/geoclue2-1-pantheon/org.orbylis.desktop.agent-geoclue2 \
+    && test -f /etc/xdg/autostart/org.orbylis.desktop.agent-geoclue2-daemon.desktop \
+    && grep -qx 'whitelist=org.orbylis.desktop.agent-geoclue2' /etc/geoclue/conf.d/90-orbylis.conf
 
 # Pairing between a person's own computers (orbylis-pairing): the system service starts on its first call, the session
 # agent answers the person's own computers. The Tailscale zone opens its ports (orbylis-pairing firewalld service).
